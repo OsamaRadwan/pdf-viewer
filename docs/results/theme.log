@@ -1,0 +1,13 @@
+Windows app mode at startup: dark
+DWM request for light caption, query result 0x00000000, dark flag 0
+DWM request for dark caption, query result 0x00000000, dark flag 1
+PASS 278400 visible document pixels identical across light and dark including search highlight
+PASS light and dark text contrast, system color fallback, menu names and mnemonics
+50 changes: GDI objects 78 -> 78
+PASS live Windows color notifications, 50 mode changes, cached page, search, selection, focus and fullscreen
+PASS isolated Windows app preference, separate taskbar setting, menu and dialog updates, missing and invalid settings
+Display (0,0) 1920 x 1080, window 96 DPI, viewport 860 x 675
+Display (-1920,0) 1920 x 1080, window 120 DPI, viewport 1077 x 846
+Display (0,0) 1920 x 1080, window 96 DPI, viewport 860 x 675
+PASS real mixed-DPI round trip, viewport bounds, retained selection, link target and live theme
+Peak raster in flight: 1278284 bytes. Peak text reservation: 19532 bytes.

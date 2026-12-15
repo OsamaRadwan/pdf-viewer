@@ -1,0 +1,15 @@
+GUI measurement on private Win32 desktop, 1920x1080, system DPI 96
+Unbuffered new copies. No system reboot, prefetch control or global OS cache reset.
+empty  20 launches, median 666.25 ms, p95 803.33 ms
+o01    20 launches, median 761.43 ms, p95 862.99 ms
+o02    20 launches, median 760.15 ms, p95 854.41 ms
+o03    20 launches, median 853.58 ms, p95 957.41 ms
+o04    20 launches, median 787.34 ms, p95 858.43 ms
+o05    20 launches, median 875.04 ms, p95 962.48 ms
+o06    20 launches, median 747.70 ms, p95 941.59 ms
+o07    20 launches, median 385.47 ms, p95 483.16 ms
+o08    20 launches, median 363.10 ms, p95 446.28 ms
+o09    20 launches, median 395.64 ms, p95 493.52 ms
+o10    20 launches, median 391.27 ms, p95 437.36 ms
+Verified 640 unique file identities and byte-exact contents after 220 launches
+PASS all observed viewer processes closed cleanly

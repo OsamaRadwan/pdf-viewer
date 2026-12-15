@@ -1,0 +1,8 @@
+reuse base 12238848 bytes, 409 handles, 65 GDI
+reuse 10 6713344 bytes, 409 handles, 63 GDI
+reuse 20 11431936 bytes, 409 handles, 63 GDI
+reuse 30 11382784 bytes, 409 handles, 63 GDI
+reuse 40 11378688 bytes, 410 handles, 63 GDI
+reuse 50 11436032 bytes, 410 handles, 63 GDI
+PASS 5 warm-ups and 50 open/read/close cycles
+Peak raster in flight: 1278284 bytes. Peak text reservation: 18380 bytes.

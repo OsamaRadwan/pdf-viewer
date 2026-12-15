@@ -1,0 +1,3 @@
+IPP driver 1, 300x300 DPI, paper 2550x3300, printable 2446x3196, left 52 top 52 right 52 bottom 52 px, max copies 999, duplex 0, collate 1
+IPP driver 2, 300x300 DPI, paper 2550x3300, printable 2448x3198, left 51 top 51 right 51 bottom 51 px, max copies 999, duplex 1, collate 1
+PASS print layout on installed IPP drivers. No job submitted.

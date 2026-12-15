@@ -1,0 +1,24 @@
+GUI measurement on private Win32 desktop, 1920x1080, system DPI 96
+empty  30 launches, median 77.97 ms, p95 113.42 ms
+o01    30 launches, median 101.03 ms, p95 123.15 ms
+o02    30 launches, median 110.29 ms, p95 181.75 ms
+o03    30 launches, median 116.96 ms, p95 183.60 ms
+o04    30 launches, median 105.53 ms, p95 153.55 ms
+o05    30 launches, median 108.68 ms, p95 160.09 ms
+o06    30 launches, median 101.43 ms, p95 132.55 ms
+o07    30 launches, median 101.92 ms, p95 129.52 ms
+o08    30 launches, median 109.47 ms, p95 159.37 ms
+o09    30 launches, median 106.95 ms, p95 139.32 ms
+o10    30 launches, median 100.32 ms, p95 139.41 ms
+PASS New Window, independent process, no automatic restore, graceful exit
+empty private 5.45 MiB, working 32.81 MiB, peak private 5.48 MiB, idle 0.0521%
+ordinary private 48.16 MiB, working 77.05 MiB, peak private 48.21 MiB
+settled-reading private 48.13 MiB, working 77.05 MiB, peak private 48.21 MiB, idle 0.0521%
+with-sidebar private 44.24 MiB, working 73.07 MiB, peak private 44.24 MiB
+s01 private 42.81 MiB, working 71.36 MiB, peak private 42.82 MiB
+s02 private 103.71 MiB, working 131.31 MiB, peak private 152.86 MiB
+s03 private 26.31 MiB, working 55.11 MiB, peak private 26.32 MiB
+s04 private 38.64 MiB, working 67.36 MiB, peak private 38.64 MiB
+s05 private 37.93 MiB, working 65.95 MiB, peak private 38.37 MiB
+s06 private 19.18 MiB, working 47.89 MiB, peak private 19.18 MiB
+PASS all observed viewer processes closed cleanly

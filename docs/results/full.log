@@ -1,0 +1,15 @@
+PASS toolbar, navigation, history, layout, fit, fullscreen, search, zoom
+PASS Arabic, current page dialog, scanned text fallback, search, bookmarks, links, crop, selection and all view rotations
+PASS Unicode drops, failed replacement, password retry/cancel, permissions, 2000 pages, rapid switching, reload and close
+PASS synthetic DPI layouts at 100, 150, 200 and 300 percent, 3840 x 2160 window
+PASS accessible names, properties, opt-in history, restore page, clearing and help dialogs
+PASS missing reload retains document, stable UI copy, shorter replacement clamps page, canceled open
+PASS worker print with simultaneous zoom and rotated screen, spool cancellation and release
+reuse base 14077952 bytes, 551 handles, 72 GDI
+reuse 10 14114816 bytes, 551 handles, 72 GDI
+reuse 20 14168064 bytes, 551 handles, 72 GDI
+reuse 30 14143488 bytes, 551 handles, 72 GDI
+reuse 40 14180352 bytes, 551 handles, 72 GDI
+reuse 50 14143488 bytes, 551 handles, 72 GDI
+PASS 5 warm-ups and 50 open/read/close cycles
+Peak raster in flight: 4192200 bytes. Peak text reservation: 18488 bytes.

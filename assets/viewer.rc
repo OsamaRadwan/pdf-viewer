@@ -1,0 +1,211 @@
+#include <windows.h>
+#include "ids.h"
+#pragma code_page(65001)
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+1 RT_MANIFEST "viewer.manifest"
+APP_ICON ICON "viewer.ico"
+1 VERSIONINFO
+ FILEVERSION 1,0,0,2
+ PRODUCTVERSION 1,0,0,2
+ FILEFLAGSMASK 0x3fL
+ FILEFLAGS VS_FF_PRERELEASE
+ FILEOS VOS_NT_WINDOWS32
+ FILETYPE VFT_APP
+BEGIN
+ BLOCK "StringFileInfo"
+ BEGIN
+   BLOCK "040904B0"
+   BEGIN
+     VALUE "FileDescription", "PDF Viewer\0"
+     VALUE "FileVersion", APP_VERSION "\0"
+     VALUE "ProductName", "PDF Viewer\0"
+     VALUE "ProductVersion", APP_VERSION "\0"
+     VALUE "OriginalFilename", "PDFViewer.exe\0"
+   END
+ END
+ BLOCK "VarFileInfo"
+ BEGIN
+   VALUE "Translation", 0x409, 1200
+ END
+END
+
+APP_MENU MENU
+BEGIN
+ POPUP "&File"
+ BEGIN
+    MENUITEM "&Open PDF…\tCtrl+O", C_OPEN
+    MENUITEM "&New Window\tCtrl+N", C_NEW
+    POPUP "Open &Recent"
+    BEGIN
+        MENUITEM "History is off", C_RECENT, GRAYED
+    END
+    MENUITEM "Re&load\tF5", C_RELOAD
+    MENUITEM "&Close Document\tCtrl+W", C_CLOSE
+    MENUITEM SEPARATOR
+    MENUITEM "&Save Copy…\tCtrl+Shift+S", C_SAVE
+    MENUITEM "&Print…\tCtrl+P", C_PRINT
+    MENUITEM "Cancel &Task\tEsc", C_CANCEL
+    MENUITEM SEPARATOR
+    MENUITEM "File &Information…\tAlt+Enter", C_INFO
+    MENUITEM "S&how in Folder", C_FOLDER
+    MENUITEM "Copy File Pat&h", C_PATH
+    MENUITEM SEPARATOR
+    MENUITEM "Pre&ferences…", C_PREFS
+    MENUITEM "E&xit\tAlt+F4", C_EXIT
+ END
+ POPUP "&Edit"
+ BEGIN
+    MENUITEM "&Copy Selection\tCtrl+C", C_COPY
+    MENUITEM "&Select Current Page Text\tCtrl+A", C_SELECT
+    MENUITEM "Copy Current &Page Text", C_COPY_PAGE
+    MENUITEM "Current Page &Text…", C_TEXT
+    MENUITEM SEPARATOR
+    MENUITEM "&Find…\tCtrl+F", C_FIND
+    MENUITEM "Find &Next\tF3", C_NEXT_MATCH
+    MENUITEM "Find Pre&vious\tShift+F3", C_PREV_MATCH
+ END
+ POPUP "&View"
+ BEGIN
+    MENUITEM "&Zoom In\tCtrl++", C_PLUS
+    MENUITEM "Zoom &Out\tCtrl+-", C_MINUS
+    MENUITEM "Set Zoom…", C_ZOOM
+    MENUITEM "&100%\tCtrl+1", C_ACTUAL
+    MENUITEM "Fit &Page\tCtrl+0", C_FIT
+    MENUITEM "Fit &Width\tCtrl+2", C_WIDTH
+    MENUITEM SEPARATOR
+    MENUITEM "Continuous Scrolling", C_CONTINUOUS
+    MENUITEM "Single Page", C_SINGLE
+    MENUITEM SEPARATOR
+    MENUITEM "&Select Text", C_SELECT_TOOL
+    MENUITEM "&Hand Tool", C_HAND
+    MENUITEM SEPARATOR
+    MENUITEM "&Rotate Clockwise\tCtrl+R", C_CW
+    MENUITEM "Rotate Counterclockwise\tCtrl+Shift+R", C_CCW
+    MENUITEM SEPARATOR
+    MENUITEM "Show Side&bar\tF4", C_SIDEBAR
+    MENUITEM "Page Th&umbnails", C_PAGES
+    MENUITEM "Boo&kmarks", C_OUTLINE
+    MENUITEM SEPARATOR
+    MENUITEM "&Fullscreen\tF11", C_FULLSCREEN
+ END
+ POPUP "&Go"
+ BEGIN
+    MENUITEM "&Go to Page…\tCtrl+G", C_GOTO
+    MENUITEM "&Previous Page", C_PREV
+    MENUITEM "&Next Page", C_NEXT
+    MENUITEM "&First Page\tCtrl+Home", C_FIRST
+    MENUITEM "&Last Page\tCtrl+End", C_LAST
+    MENUITEM SEPARATOR
+    MENUITEM "&Back\tAlt+Left", C_BACK
+    MENUITEM "For&ward\tAlt+Right", C_FORWARD
+ END
+ POPUP "&Help"
+ BEGIN
+    MENUITEM "&Keyboard Shortcuts\tF1", C_KEYS
+    MENUITEM "&About PDF Viewer", C_ABOUT
+ END
+END
+
+#define DSTYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+D_ALERT DIALOGEX 0,0,270,90
+STYLE DSTYLE
+CAPTION "PDF Viewer"
+FONT 9, "Segoe UI"
+BEGIN
+    CONTROL "", UI_DIALOG_ICON, "Static", SS_OWNERDRAW, 12,11,22,23
+    LTEXT "", UI_LABEL, 42,12,216,41, SS_NOPREFIX
+    DEFPUSHBUTTON "OK", IDOK, 203,60,55,19
+END
+
+D_PASSWORD DIALOGEX 0,0,255,104
+STYLE DSTYLE
+CAPTION "Password required"
+FONT 9, "Segoe UI"
+BEGIN
+    LTEXT "Enter the password for this PDF.", UI_LABEL, 12,11,231,24, SS_NOPREFIX
+    LTEXT "&Password", -1, 12,39,54,12
+    EDITTEXT UI_VALUE, 67,36,176,15, ES_PASSWORD | ES_AUTOHSCROLL
+    DEFPUSHBUTTON "&Open", IDOK, 127,73,55,19
+    PUSHBUTTON "Cancel", IDCANCEL, 188,73,55,19
+END
+D_TEXT DIALOGEX 0,0,395,285
+STYLE DSTYLE | WS_THICKFRAME | WS_MAXIMIZEBOX
+CAPTION "Current Page Text"
+FONT 10, "Segoe UI"
+BEGIN
+    LTEXT "Page &text", UI_LABEL, 10,8,375,14
+    EDITTEXT UI_VALUE, 10,25,375,221, ES_MULTILINE | ES_AUTOVSCROLL | ES_READONLY | WS_VSCROLL | WS_TABSTOP
+    PUSHBUTTON "&Select All", C_SELECT,10,257,64,18
+    PUSHBUTTON "&Copy", C_COPY,80,257,64,18
+    DEFPUSHBUTTON "Close", IDOK,321,257,64,18
+END
+D_PREFS DIALOGEX 0,0,280,174
+STYLE DSTYLE
+CAPTION "Preferences"
+FONT 9, "Segoe UI"
+BEGIN
+    LTEXT "History on this device", -1, 13,10,250,12
+    CONTROL "Show &recent files in the File menu", UI_RECENT, "Button", BS_AUTOCHECKBOX | WS_TABSTOP | WS_GROUP, 13,28,252,14
+    CONTROL "Remember the last &page of each PDF", UI_RESTORE, "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 13,47,252,14
+    LTEXT "Either option saves up to 20 file paths. No document opens automatically when you start the viewer.", -1, 13,68,250,26
+    PUSHBUTTON "&Clear History", C_CLEAR, 13,99,80,18
+    DEFPUSHBUTTON "OK", IDOK,151,144,55,19
+    PUSHBUTTON "Cancel", IDCANCEL,212,144,55,19
+END
+D_PRINT DIALOGEX 0,0,250,170
+STYLE DS_SETFONT | DS_CONTROL | WS_CHILD | WS_CAPTION
+CAPTION "PDF scaling"
+FONT 9, "Segoe UI"
+BEGIN
+    GROUPBOX "Page size", -1,8,8,234,96
+    CONTROL "&Fit to printable area", UI_FIT, "Button", BS_AUTORADIOBUTTON | WS_GROUP | WS_TABSTOP,18,22,210,12
+    CONTROL "&Actual size", UI_ACTUAL, "Button", BS_AUTORADIOBUTTON,18,43,210,12
+    LTEXT "Actual size may clip content outside the printable margins. View rotation and zoom do not affect printing.", -1,18,62,210,35
+    LTEXT "",UI_SECURITY,12,116,228,34
+END
+D_INFO DIALOGEX 0,0,342,245
+STYLE DSTYLE
+CAPTION "File Information"
+FONT 9, "Segoe UI"
+BEGIN
+    LTEXT "File &name", -1,12,15,72,13
+    EDITTEXT UI_FILENAME,94,12,235,16, ES_AUTOHSCROLL | ES_READONLY
+    LTEXT "Full &path", -1,12,37,72,13
+    EDITTEXT UI_PATH,94,34,235,16, ES_AUTOHSCROLL | ES_READONLY
+    LTEXT "File &size", -1,12,59,72,13
+    EDITTEXT UI_FILESIZE,94,56,235,16, ES_AUTOHSCROLL | ES_READONLY
+    LTEXT "Page &count", -1,12,81,72,13
+    EDITTEXT UI_PAGECOUNT,94,78,235,16, ES_AUTOHSCROLL | ES_READONLY
+    LTEXT "Current pa&ge", -1,12,103,80,13
+    EDITTEXT UI_DIMENSIONS,94,100,235,16, ES_AUTOHSCROLL | ES_READONLY
+    LTEXT "&Title", -1,12,125,72,13
+    EDITTEXT UI_TITLE,94,122,235,16, ES_AUTOHSCROLL | ES_READONLY
+    LTEXT "&Author", -1,12,147,72,13
+    EDITTEXT UI_AUTHOR,94,144,235,16, ES_AUTOHSCROLL | ES_READONLY
+    LTEXT "Permissions", -1,12,169,80,13
+    LTEXT "", UI_PERMISSION,94,169,235,26
+    LTEXT "Digital signatures are not verified.", -1,12,196,308,13
+    DEFPUSHBUTTON "Close", IDOK,272,216,57,18
+END
+D_HELP DIALOGEX 0,0,342,243
+STYLE DSTYLE
+CAPTION "Keyboard Shortcuts"
+FONT 9, "Segoe UI"
+BEGIN
+    LTEXT "Ctrl+O    /    Ctrl+N    /    Ctrl+W\nCtrl+P    /    Ctrl+Shift+S\nF5    /    Alt+Enter\n\nCtrl+G    /    F4\nCtrl+Home    /    Ctrl+End\nPage Up    /    Page Down\nAlt+Left    /    Alt+Right\n\nCtrl+Plus    /    Ctrl+Minus\nCtrl+0    /    Ctrl+1    /    Ctrl+2\nCtrl+R    /    Ctrl+Shift+R\n\nCtrl+F    /    F3    /    Shift+F3\nCtrl+A    /    Ctrl+C\nF11    /    Escape", -1,13,13,150,145
+    LTEXT "Open, new window, close document\nPrint, save copy\nReload, file information\n\nGo to page, toggle sidebar\nFirst, last page\nMove one screen or page\nBack, forward\n\nZoom in, zoom out\nFit page, 100%, fit width\nRotate clockwise, counterclockwise\n\nFind, next, previous match\nSelect page text, copy selection\nFullscreen, dismiss or exit fullscreen", -1,163,13,174,145
+    LTEXT "Use Tab and Shift+Tab to move between controls. Hold Ctrl and scroll to zoom at the pointer. Use the middle mouse button to pan.", -1,13,166,313,33
+    DEFPUSHBUTTON "Close",IDOK,274,212,55,19
+END
+D_ABOUT DIALOGEX 0,0,268,148
+STYLE DSTYLE
+CAPTION "About PDF Viewer"
+FONT 9, "Segoe UI"
+BEGIN
+    CONTROL "", UI_DIALOG_ICON, "Static", SS_OWNERDRAW, 12,12,28,28
+    LTEXT "PDF Viewer    " APP_VERSION, -1,49,15,205,14
+    LTEXT "Windows x64     PDFium 161.0.8206.0", -1,49,32,205,14
+    LTEXT "Read-only, offline viewing. This build does not run PDF scripts, edit forms, support XFA, or verify signatures.", -1,14,57,239,32
+    LTEXT "Third-party notices are in the Notices folder.", -1,14,93,239,13
+    DEFPUSHBUTTON "Close",IDOK,199,117,55,19
+END

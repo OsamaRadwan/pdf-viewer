@@ -1,0 +1,3 @@
+GUI measurement on hidden window, 1920x1080, system DPI 96
+PASS Windows shell open verb, private class, Arabic filename and spaces, two-page document
+PASS all observed viewer processes closed cleanly

@@ -1,0 +1,83 @@
+PDF Viewer 1.0.0-preview.2                              Windows 11 x64
+======================================================================
+
+Extract the entire ZIP to one folder. Run PDFViewer.exe with pdfium.dll
+beside it. Open a PDF, drag in one file, or use Windows "Open with" and
+choose PDFViewer.exe. A command line can supply one quoted file path.
+
+Appearance
+----------
+The viewer follows the Windows app color mode, even while a PDF is open.
+To switch, use Windows Settings > Personalization > Colors. In Custom
+mode, choose your default app mode. Windows contrast themes take priority.
+The PDF keeps its own colors on screen, in thumbnails and when printed.
+Windows controls the appearance of system file and printer dialogs.
+
+Quick keys
+----------
+Ctrl+O            Open a PDF
+Ctrl+N            New independent window
+Ctrl+W / Alt+F4   Close this document / Exit this window
+F5 / Alt+Enter    Reload from disk / File information
+Ctrl+Shift+S      Save an exact copy of the open file
+Ctrl+P            Print
+F1                Keyboard shortcuts
+
+Ctrl+G            Enter a physical page number, then press Enter
+Ctrl+Home / End   First / Last page (hold Ctrl for either key)
+Page Up / Down    Move a screen in continuous view, a page in single view
+Alt+Left / Right  Go back / Forward through jumps
+F4                Show or hide Pages and Bookmarks
+Ctrl+Plus / Minus Zoom in / Out. Ctrl+wheel zooms at the pointer.
+Ctrl+0 / 1 / 2    Fit page / 100% / Fit width (hold Ctrl for each)
+Ctrl+R            Rotate view clockwise. Add Shift for counterclockwise.
+F11               Toggle fullscreen
+Escape            Dismiss a field, search, pending task or selection first
+
+Ctrl+F            Find literal text. Use Match case to require exact case.
+F3 / Shift+F3     Next / Previous match, including wraparound
+Ctrl+A / Ctrl+C   Select current page text / Copy with the page focused
+Tab / Shift+Tab   Next / Previous control. Alt opens the menus.
+
+Reading
+-------
+Type 25 to 800 in the zoom box and press Enter. Use View for layout and
+tool choices. Drag with the Hand Tool or middle button to pan. Shift and
+the wheel scroll horizontally. Drag in Select Text mode within one page.
+Edit > Current Page Text opens a read-only view for keyboard selection.
+An image-only page has no searchable text. The viewer does not perform
+OCR. Text order, including Arabic, depends on the PDF's character maps.
+
+Use the sidebar buttons for thumbnails and bookmarks. Arrow keys move
+through the tree. Enter follows a bookmark. Hover over a link to inspect
+its destination. Clicking a valid web link opens your default browser.
+The viewer needs no network connection to read local files.
+
+Files and printing
+------------------
+A failed replacement leaves the old document open. Reload reads the path
+again. Save Copy uses the version already open and retains encryption.
+File > Show in Folder and Copy File Path refer to the original path.
+
+Print uses physical page numbers. You can select all pages, the current
+page, or ranges such as 2-5, 8, 11-13. Duplicate pages print once per
+copy. Set paper, orientation and copies in the Windows print dialog.
+The PDF scaling tab offers Fit to printable area and Actual size. Actual
+size can clip at the printer margins. Zoom and view rotation are ignored.
+Cancel stops further work when possible. Submitted pages may still print.
+
+Privacy and limits
+------------------
+Preferences are in %LOCALAPPDATA%\LightweightPDFViewer\settings.dat.
+File > Preferences offers two independent history options. Both start off.
+Either option can retain up to 20 paths. Use Clear History to remove them.
+No PDF reopens automatically. The viewer stores no passwords, PDF text or
+thumbnails on disk. Windows and other programs can retain clipboard,
+printing or file-dialog history independently.
+
+This preview reads files up to 2 GiB. It honors PDF copy and print limits.
+It cannot edit forms, execute scripts, open attachments, process XFA or
+verify signatures. A visible signature is only an image or appearance.
+Very large text layers may exceed the 16 MiB text limit. A slow native
+operation may delay cancellation. PDF parsing runs in this process
+without a sandbox. Use trusted files. See Notices for third-party credits.

@@ -1,0 +1,7 @@
+GUI measurement on private Win32 desktop, 1920x1080, system DPI 96
+o02    1 launch, 307.73 ms
+PASS all observed viewer processes closed cleanly
+PASS one trial launch and post-launch hashes. Excluded from cold results.
+PASS same-boot measurement blocked after trial
+PASS incomplete series rejected
+PASS invalid single-launch label rejected

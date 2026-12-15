@@ -1,0 +1,6 @@
+# Development only. The viewer and its C++ build do not require Python.
+reportlab==4.4.10
+pypdf==6.21.4
+pillow==13.0.0
+numpy==2.3.5
+cryptography==51.0.1

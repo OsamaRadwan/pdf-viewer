@@ -1,0 +1,6 @@
+# Preserve the exact bytes used to reproduce the portable and source archives.
+* text=auto eol=lf
+*.ico binary
+*.png binary
+docs/results/*.json -text whitespace=cr-at-eol
+docs/results/*.log -text whitespace=cr-at-eol

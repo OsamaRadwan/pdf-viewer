@@ -1,0 +1,4 @@
+GUI measurement on hidden window, 1920x1080, system DPI 96
+PASS Show in Folder opened the generated folder and selected just the requested Arabic PDF
+PASS closed only the new test folder window
+PASS all observed viewer processes closed cleanly

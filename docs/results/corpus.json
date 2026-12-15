@@ -1,0 +1,258 @@
+[
+  {
+    "name": "o01.pdf",
+    "group": "ordinary",
+    "pages": 1,
+    "bytes": 3738,
+    "sha256": "0aacfb992740fb8f025510d7312536db1155c82a4254dec9f39553e3d74bb277",
+    "expected": "Physical page number and matching Observation NNNN. End of trail on last page."
+  },
+  {
+    "name": "o02 دليل المدينة.pdf",
+    "group": "ordinary",
+    "pages": 2,
+    "bytes": 6097,
+    "sha256": "fcd20b9facf325fc161b993b96d4a74585aa5d0c3def54a7198c93b4fba86f5a",
+    "expected": "Physical page number and matching Observation NNNN. End of trail on last page."
+  },
+  {
+    "name": "o03.pdf",
+    "group": "ordinary",
+    "pages": 3,
+    "bytes": 8454,
+    "sha256": "b4f39df7a50830bbe8d689c463cdfe39cf9c1c057d4bbbd2942ec0e1d4d24ff0",
+    "expected": "Physical page number and matching Observation NNNN. End of trail on last page."
+  },
+  {
+    "name": "o04.pdf",
+    "group": "ordinary",
+    "pages": 5,
+    "bytes": 8491,
+    "sha256": "dd1ab2e12096ba40e1d2e13b32f8989217e02e20673012ed8fd11dd6d8153c4d",
+    "expected": "Physical page number and matching Observation NNNN. End of trail on last page."
+  },
+  {
+    "name": "o05.pdf",
+    "group": "ordinary",
+    "pages": 8,
+    "bytes": 20249,
+    "sha256": "bf40521936f37ceaa6a2ad184a3c562bf86c786eaa9eaaf6467a502afb9ffe73",
+    "expected": "Physical page number and matching Observation NNNN. End of trail on last page."
+  },
+  {
+    "name": "o06.pdf",
+    "group": "ordinary",
+    "pages": 12,
+    "bytes": 29639,
+    "sha256": "7f96c6eac9759fdfff34a38f9997eb6c8b562e09afd3c4c8bcdcbc248c183a8f",
+    "expected": "Physical page number and matching Observation NNNN. End of trail on last page."
+  },
+  {
+    "name": "o07.pdf",
+    "group": "ordinary",
+    "pages": 20,
+    "bytes": 48507,
+    "sha256": "b8f232aeab3e24ae51491703ae6b427c1518123134b108d69359542865142e18",
+    "expected": "Physical page number and matching Observation NNNN. End of trail on last page."
+  },
+  {
+    "name": "o08.pdf",
+    "group": "ordinary",
+    "pages": 30,
+    "bytes": 57492,
+    "sha256": "50fe579c444fd8b43f82b61fd0d50593db5e3ff0dcf35008fbe99c29a410812b",
+    "expected": "Physical page number and matching Observation NNNN. End of trail on last page."
+  },
+  {
+    "name": "o09.pdf",
+    "group": "ordinary",
+    "pages": 64,
+    "bytes": 152579,
+    "sha256": "9745ddb949a9776b94c574cdc1269e1bcc6e31a23667b786a041f0e4976fb837",
+    "expected": "Physical page number and matching Observation NNNN. End of trail on last page."
+  },
+  {
+    "name": "o10.pdf",
+    "group": "ordinary",
+    "pages": 100,
+    "bytes": 392299,
+    "sha256": "dc50a7e6a57afb6099e84f704119f80740cca48de937aa3b47b61e3b7dba3aaf",
+    "expected": "Physical page number and matching Observation NNNN. End of trail on last page."
+  },
+  {
+    "name": "m01-arabic.pdf",
+    "group": "mixed",
+    "pages": 1,
+    "bytes": 46416,
+    "sha256": "3271630d992bb03f0bf3fecd0bbd7300ba20d441341f240c5d794c54934670af",
+    "expected": "Embedded Arial, City guide and Arabic مرحبا. Compare copy with engine order."
+  },
+  {
+    "name": "m02-mixed-scan.pdf",
+    "group": "mixed",
+    "pages": 2,
+    "bytes": 8205,
+    "sha256": "9a8919ddd9d907e07c8d0917e1dc090a2ea32efcce50be6a5006037fdd6da750",
+    "expected": "No text on page 1. Search continues to Observation 0002."
+  },
+  {
+    "name": "m03-sizes.pdf",
+    "group": "mixed",
+    "pages": 5,
+    "bytes": 13127,
+    "sha256": "8b3443dff59adba66ff08c2bf2ec833bc30745ff980925504324b2cb4c7f4e01",
+    "expected": "Alternating sizes, intrinsic 90/180/270, third page crop 480 x 819."
+  },
+  {
+    "name": "m04-links.pdf",
+    "group": "mixed",
+    "pages": 4,
+    "bytes": 11989,
+    "sha256": "4de553cdca1da57dc0d08bacd9d7207b45a2f43f5809f6c9b9ecd333ac837ac1",
+    "expected": "Two root bookmarks, two children. Internal to 4, https hover, disabled file action."
+  },
+  {
+    "name": "m05-form.pdf",
+    "group": "mixed",
+    "pages": 1,
+    "bytes": 9312,
+    "sha256": "bb57e732cb90cecca3f23063b8241a122e2f1b6d8f2d3e1effd86f8aff332386",
+    "expected": "Olive Grove and a checked widget must appear when viewed and printed."
+  },
+  {
+    "name": "m06-annot.pdf",
+    "group": "mixed",
+    "pages": 1,
+    "bytes": 4200,
+    "sha256": "9dfbb1aac0ae9fd292442144598f5e717278288555033edb07b615ac489d3a94",
+    "expected": "Two overlapping translucent discs. Printable green stamp with a white bar."
+  },
+  {
+    "name": "m07-protected.pdf",
+    "group": "mixed",
+    "pages": 3,
+    "bytes": 8760,
+    "sha256": "f312c569564f67faf9948489f2d9b1cdddafc9db471fa83a4bcb6a4d721c7869",
+    "expected": "Test password leaf. Copy and print blocked. Wrong passwords fail."
+  },
+  {
+    "name": "m08-lowres.pdf",
+    "group": "mixed",
+    "pages": 3,
+    "bytes": 8760,
+    "sha256": "09716064df087f3c532fb40737d8780ab87611c03e03f224f135bdd574a34365",
+    "expected": "Test password leaf. Copy allowed. Print resolution restricted."
+  },
+  {
+    "name": "s01-long.pdf",
+    "group": "stress",
+    "pages": 2000,
+    "bytes": 4733361,
+    "sha256": "a69a711ae5d647cb62912c55097fcdd396c85732d5a3322afe96d31e74877682",
+    "expected": "End of trail only on final page. No persistent thumbnail growth."
+  },
+  {
+    "name": "s02-scan.pdf",
+    "group": "stress",
+    "pages": 31,
+    "bytes": 260878836,
+    "sha256": "f991bce3391702b0a37faeff47fce91a9b11fdd1d3200219fc6b15355e2b63fe",
+    "expected": "31 image-only 300 dpi sheets. No extractable page text."
+  },
+  {
+    "name": "s03-poster.pdf",
+    "group": "stress",
+    "pages": 1,
+    "bytes": 3728,
+    "sha256": "dd39dfa50b8b9f55f4a6896a6c8e21246ac272c56654acadf85527751c5bcb36",
+    "expected": "200-inch square sheet. Pan at 800% without a full-page surface."
+  },
+  {
+    "name": "s04-mixed.pdf",
+    "group": "stress",
+    "pages": 300,
+    "bytes": 713913,
+    "sha256": "793601460911a098a3220798b76045fe100d789960a384508f2fd17382a44d60",
+    "expected": "Alternating portrait and landscape at each page."
+  },
+  {
+    "name": "s05-vector.pdf",
+    "group": "stress",
+    "pages": 4,
+    "bytes": 247170,
+    "sha256": "5b1d8e5a049ea7d87abada998bfd944930e994bf6a3fba790ae65faf7c320ae5",
+    "expected": "Dense vector bands below field notes. Exercise cooperative rendering."
+  },
+  {
+    "name": "s06-mapping.pdf",
+    "group": "stress",
+    "pages": 1,
+    "bytes": 3895,
+    "sha256": "28e5484b46fcaae08cff1ae74b8e7862de98b38e12ca5bc47169da9bb9b6a4e5",
+    "expected": "Unusual Symbol mapping with no ToUnicode. Reader must not infer missing text."
+  },
+  {
+    "name": "empty.pdf",
+    "group": "negative",
+    "pages": 0,
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "expected": "Reject. Keep current view."
+  },
+  {
+    "name": "truncated.pdf",
+    "group": "negative",
+    "pages": 0,
+    "bytes": 137,
+    "sha256": "83e98bd7352760ae523ab81f06c27b8c030d4aec44f51856355c823685c37308",
+    "expected": "Reject. Keep current view."
+  },
+  {
+    "name": "invalid.pdf",
+    "group": "negative",
+    "pages": 0,
+    "bytes": 19,
+    "sha256": "0d28a0d3b65144f83417ae4ddb8cd9e4e5dd3510c2fc8c4397edbda12793de6f",
+    "expected": "Reject. Keep current view."
+  },
+  {
+    "name": "zero-pages.pdf",
+    "group": "negative",
+    "pages": 0,
+    "bytes": 311,
+    "sha256": "c1770c29539e4267a02e8d2257ff36d606f3e72701f923c90ef73fb2b6058b9d",
+    "expected": "No pages. Keep current view."
+  },
+  {
+    "name": "unsupported-xfa.pdf",
+    "group": "negative",
+    "pages": 1,
+    "bytes": 3882,
+    "sha256": "11ae1cd5f2968addb18152f8754c32a7320c3c619bb680517f82c23a1be0fcec",
+    "expected": "Identify unsupported XFA, never execute it."
+  },
+  {
+    "name": "unsupported-security.pdf",
+    "group": "negative",
+    "pages": 3,
+    "bytes": 8760,
+    "sha256": "db75daea4dcbbfd8b3b5757b6c5a4f807cf2df3cbced1b55e3022ad562f3a3c7",
+    "expected": "Unsupported handler, distinct from a password challenge."
+  },
+  {
+    "name": "cyclic-outline.pdf",
+    "group": "negative",
+    "pages": 4,
+    "bytes": 11931,
+    "sha256": "d485b517781c2f8225586d9f46c26a85e29b93fe159ab05d1621e9c88e00ed0f",
+    "expected": "Page remains readable. Stop after encountering a repeated outline node."
+  },
+  {
+    "name": "text-limit.pdf",
+    "group": "limit",
+    "pages": 1,
+    "bytes": 5579,
+    "sha256": "23ea75e17284b81afbbccd95078ce798addf58ed4054b5cde178dbda19b65ef2",
+    "expected": "500,000 characters. Selection reports its allocation limit. A small preview can still render."
+  }
+]

@@ -1,0 +1,36 @@
+PASS page, zoom, normalized ranges, validated URI schemes, fit, actual and restricted print dimensions
+PASS mixed geometry, pointer anchor, crop-independent rotations, giant tile clip, 50 jumps, generations, coalescing and queue cap
+PASS LRU order, byte accounting, invalid surfaces and aggregate 16 MiB in-flight rejection
+PASS defaults, opt-in privacy, clear, Unicode history, 20 entries, 64 KiB, concurrent updates and corrupt settings
+PASS disk-full injection, denied final rename and destination substituted during a copy
+PASS stable reads after rename/replacement/deletion, concurrent copy, same path, hard link, overwrite, cancellation, locked and oversized files
+PASS missing, empty, truncated, zero-page, invalid, XFA, unsupported security and wrong password. Recovered from text budget pressure.
+fixture 01: pages 1
+fixture 02: pages 2
+fixture 03: pages 3
+fixture 04: pages 5
+fixture 05: pages 8
+fixture 06: pages 12
+fixture 07: pages 20
+fixture 08: pages 30
+fixture 09: pages 64
+fixture 10: pages 100
+fixture 11: pages 1
+fixture 12: pages 2
+fixture 13: pages 5
+fixture 14: pages 4
+fixture 15: pages 1
+fixture 16: pages 1
+fixture 17: pages 3
+fixture 18: pages 3
+fixture 19: pages 2000
+fixture 20: pages 31
+fixture 21: pages 1
+fixture 22: pages 300
+fixture 23: pages 4
+fixture 24: pages 1
+PASS 24/24 valid files, first and last page rendering, clipped raster comparison, Unicode, search, forms and restrictions
+PASS 31 scan pages after path replacement, test process private peak 87.59 MiB
+PASS 500,000-character page fails selection explicitly and remains renderable
+PASS Windows Print to PDF: all pages, page 4 only, normalized ranges, mixed sheets, two actual-size copies, annotations, low resolution and band cancellation
+All deterministic checks passed.

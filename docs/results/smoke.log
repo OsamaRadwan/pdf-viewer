@@ -1,0 +1,4 @@
+GUI measurement on private Win32 desktop, 1920x1080, system DPI 96
+empty  2 launches, median 364.42 ms, p95 890.57 ms
+o01    2 launches, median 511.84 ms, p95 545.13 ms
+PASS all observed viewer processes closed cleanly

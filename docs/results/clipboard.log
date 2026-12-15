@@ -1,0 +1,4 @@
+PASS Unicode clipboard on a test-only window station, case-insensitive match keeps original case
+PASS accessible names, properties, opt-in history, restore page, clearing and help dialogs
+PASS missing reload retains document, stable UI copy, shorter replacement clamps page, canceled open
+Peak raster in flight: 1278284 bytes. Peak text reservation: 19510 bytes.

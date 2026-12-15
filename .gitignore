@@ -1,0 +1,6 @@
+.build/
+dist/
+*.zip
+SHA256SUMS.txt
+*.docx
+__pycache__/

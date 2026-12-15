@@ -1,0 +1,61 @@
+[
+  {
+    "test": "o01.pdf",
+    "kind": "display",
+    "mean_absolute_rgb": 0.627
+  },
+  {
+    "test": "m01-arabic.pdf",
+    "kind": "display",
+    "mean_absolute_rgb": 0.679
+  },
+  {
+    "test": "m02-mixed-scan.pdf",
+    "kind": "display",
+    "mean_absolute_rgb": 3.9
+  },
+  {
+    "test": "m03-sizes.pdf",
+    "kind": "display",
+    "mean_absolute_rgb": 0.623
+  },
+  {
+    "test": "m04-links.pdf",
+    "kind": "display",
+    "mean_absolute_rgb": 0.649
+  },
+  {
+    "test": "m05-form.pdf",
+    "kind": "display",
+    "mean_absolute_rgb": 0.581
+  },
+  {
+    "test": "m06-annot.pdf",
+    "kind": "display",
+    "mean_absolute_rgb": 0.636
+  },
+  {
+    "test": "print-copies.pdf",
+    "page": 1,
+    "kind": "print",
+    "mean_absolute_rgb": 2.112
+  },
+  {
+    "test": "print-copies.pdf",
+    "page": 2,
+    "kind": "print",
+    "mean_absolute_rgb": 2.112
+  },
+  {
+    "test": "print-stamp.pdf",
+    "page": 1,
+    "kind": "print",
+    "mean_absolute_rgb": 2.236
+  },
+  {
+    "test": "worker-print.pdf",
+    "page": 1,
+    "kind": "print",
+    "mean_absolute_rgb": 2.112
+  }
+]

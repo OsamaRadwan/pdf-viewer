@@ -1,0 +1,4 @@
+PASS native file picker cancellation
+PASS native file picker selection with Arabic and spaces
+PASS canceled native save and print dialogs
+Peak raster in flight: 1278284 bytes. Peak text reservation: 0 bytes.
