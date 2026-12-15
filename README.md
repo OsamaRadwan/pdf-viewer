@@ -2,6 +2,8 @@
 
 **1.0.0-preview.2 · Windows 11 x64 · English interface**
 
+**[Download the portable ZIP](https://github.com/OsamaRadwan/pdf-viewer/releases/download/v1.0.0-preview.2/PDFViewer-1.0.0-preview.2-win-x64.zip)** · [Download page](https://osamaradwan.github.io/pdf-viewer/) · [Release notes and source](https://github.com/OsamaRadwan/pdf-viewer/releases/tag/v1.0.0-preview.2) · [SHA-256 checksums](https://github.com/OsamaRadwan/pdf-viewer/releases/download/v1.0.0-preview.2/SHA256SUMS.txt)
+
 A portable, read-only PDF viewer built with C++20, Win32 and PDFium. It opens one document per process. Local reading works offline, with no account, tray application, automatic updater or document index.
 
 ![Dark mode with search and page thumbnails in a sample field guide](docs/reader.png)
@@ -25,6 +27,8 @@ Use **F4** for thumbnails and bookmarks, **Ctrl+F** for search, and **F1** for t
 Read the [quick guide](GUIDE.txt) for shortcuts, settings, print behavior and limits. The viewer leaves Windows file associations unchanged.
 
 ## Build from the source ZIP
+
+For a byte-for-byte rebuild of Preview 2, start from the [published source ZIP](https://github.com/OsamaRadwan/pdf-viewer/releases/download/v1.0.0-preview.2/PDFViewer-1.0.0-preview.2-source.zip) or [release tag](https://github.com/OsamaRadwan/pdf-viewer/tree/v1.0.0-preview.2). The main branch also contains the download website and newer documentation.
 
 Use a writable directory on Windows 11 x64, PowerShell, and the Windows `curl.exe` and `tar.exe` commands. The tested environment used PowerShell 7.7.0. In the extracted source folder run the following commands.
 

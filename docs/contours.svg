@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 740" fill="none">
+  <defs>
+    <path id="crest" d="M-100 696C116 620 80 362 255 284S553 359 713 172 1066 80 1184-48"/>
+    <g id="band">
+      <use href="#crest"/>
+      <use href="#crest" transform="translate(5 13)"/>
+      <use href="#crest" transform="translate(10 26)"/>
+      <use href="#crest" transform="translate(15 39)"/>
+    </g>
+    <path id="ridge" d="M398 836C378 637 590 679 642 568S580 282 827 278 1040 185 1150 96"/>
+    <g id="lines">
+      <use href="#ridge"/>
+      <use href="#ridge" transform="translate(11 10)"/>
+      <use href="#ridge" transform="translate(22 20)"/>
+      <use href="#ridge" transform="translate(33 30)"/>
+    </g>
+  </defs>
+  <g stroke="#78ad98" stroke-width=".9">
+    <use href="#band" transform="translate(-100 -260)"/>
+    <use href="#band" transform="translate(-80 -208)"/>
+    <use href="#band" transform="translate(-60 -156)"/>
+    <use href="#band" transform="translate(-40 -104)"/>
+    <use href="#band" transform="translate(-20 -52)"/>
+    <use href="#band"/>
+    <use href="#band" transform="translate(20 52)"/>
+    <use href="#band" transform="translate(40 104)"/>
+    <use href="#lines"/>
+    <use href="#lines" transform="translate(44 40)"/>
+    <use href="#lines" transform="translate(88 80)"/>
+    <use href="#lines" transform="translate(132 120)"/>
+    <use href="#lines" transform="translate(176 160)"/>
+    <use href="#lines" transform="translate(220 200)"/>
+    <use href="#lines" transform="translate(264 240)"/>
+    <use href="#lines" transform="translate(308 280)"/>
+  </g>
+</svg>
