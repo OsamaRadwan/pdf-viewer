@@ -12,8 +12,8 @@ const digest = document.querySelector("#digest");
 const feedback = document.querySelector("#feedback");
 
 function showTheme(mode) {
-  const source = mode === "light" ? "./reader-light.png" : "./reader.png";
-  reader.alt = "A field guide open in " + mode + " mode with page thumbnails and a highlighted search result.";
+  const source = mode === "light" ? "./editor-light.png" : "./editor.png";
+  reader.alt = "A field guide in " + mode + " mode with the edited title selected, highlighted text and a blue check mark.";
   reader.src = source;
   screenLink.href = enlarge.href = source;
   themes.querySelectorAll("button").forEach(button => {

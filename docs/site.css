@@ -151,6 +151,7 @@ kbd { display: inline-block; font: 500 .8rem/1.2 "Segoe UI", system-ui, sans-ser
 .details h2 { font-size: clamp(1.68rem, 2.45vw, 2.15rem); letter-spacing: -.04em; margin-bottom: 24px; line-height: 1.22; font-weight: 650; text-wrap: balance; }
 .key-group { white-space: nowrap; }
 .details p { line-height: 1.7; text-wrap: pretty; }
+#release > p + p { margin-top: 12px; }
 ol { list-style: none; padding: 0; counter-reset: step; margin-bottom: 14px; }
 ol li { display: flex; gap: 19px; counter-increment: step; margin-bottom: 18px; }
 ol li::before { content: counter(step, decimal-leading-zero); font: 600 .88rem/1.93 Consolas, monospace; color: var(--green); }

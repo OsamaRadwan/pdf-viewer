@@ -6,19 +6,19 @@
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#fafbf7" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#101c1b" media="(prefers-color-scheme: dark)">
-  <title>PDF Viewer for Windows 11 — Download Preview 2</title>
-  <meta name="description" content="Download PDF Viewer for Windows 11 x64. Search, browse and print PDFs offline with a lightweight portable reader that follows the Windows theme.">
+  <title>PDF Viewer for Windows 11 — Download Preview 3</title>
+  <meta name="description" content="Edit text, mark up pages and save a copy of an existing PDF on Windows 11 x64. Download the portable viewer and editor for offline use.">
   <link rel="canonical" href="https://osamaradwan.github.io/pdf-viewer/">
   <meta property="og:title" content="PDF Viewer for Windows">
-  <meta property="og:description" content="A portable, offline PDF reader for Windows 11 x64. Preview 2 adds automatic light and dark themes.">
+  <meta property="og:description" content="Edit existing text, move images, highlight, draw and save a copy. Preview 3 runs offline and follows the Windows theme.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://osamaradwan.github.io/pdf-viewer/">
-  <meta property="og:image" content="https://osamaradwan.github.io/pdf-viewer/reader.png">
-  <meta property="og:image:alt" content="PDF Viewer showing a field guide with a search result and page thumbnails in dark mode">
+  <meta property="og:image" content="https://osamaradwan.github.io/pdf-viewer/editor.png">
+  <meta property="og:image:alt" content="PDF Viewer in dark mode with a selected heading, highlighted text and a pen mark">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="./viewer.ico">
   <link rel="stylesheet" href="./site.css">
-  <script src="./site.js" defer></script>
+  <script src="./site.js?v=3" defer></script>
 </head>
 <body id="top">
   <a class="skip" href="#main">Skip to download</a>
@@ -30,9 +30,8 @@
     <symbol id="moon" viewBox="0 0 24 24"><path d="M20.9 14A9 9 0 0 1 10 3.1 9 9 0 1 0 20.9 14Z"/></symbol>
     <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
     <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></symbol>
-    <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.3"/><path d="m16 16 5 5"/></symbol>
-    <symbol id="sidebar" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="2.5"/><path d="M9 3v18M5 8h1m-1 4h1m-1 4h1"/></symbol>
-    <symbol id="printer" viewBox="0 0 24 24"><path d="M6 8V2h12v6M6 17H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M17 11h1"/><rect x="6" y="14" width="12" height="8" rx="1"/></symbol>
+    <symbol id="edit" viewBox="0 0 24 24"><path d="m4 15 12-12a2 2 0 0 1 3 0l2 2a2 2 0 0 1 0 3L9 20l-6 1 1-6Zm10-10 5 5M4 15l5 5"/></symbol>
+    <symbol id="undo" viewBox="0 0 24 24"><path d="M8 4 3 9l5 5M3 9h11a6 6 0 1 1 0 12H7"/></symbol>
     <symbol id="windows" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2 2h9v9H2zm11 0h9v9h-9zM2 13h9v9H2zm11 0h9v9h-9z"/></symbol>
   </svg>
 
@@ -51,26 +50,26 @@
     <section class="intro" aria-labelledby="title">
       <div class="wrap hero">
         <div class="copy">
-          <p class="edition"><span class="ribbon" aria-hidden="true"></span> 1.0.0 &nbsp; / &nbsp; Preview 2</p>
+          <p class="edition"><span class="ribbon" aria-hidden="true"></span> 1.0.0 &nbsp; / &nbsp; Preview 3</p>
           <h1 id="title">PDF Viewer<br><em>for Windows</em></h1>
-          <p class="lead">Read, search and print PDFs offline with a portable reader that follows your Windows light or dark theme.</p>
-          <a class="download" href="https://github.com/OsamaRadwan/pdf-viewer/releases/download/v1.0.0-preview.2/PDFViewer-1.0.0-preview.2-win-x64.zip">
-            <svg aria-hidden="true"><use href="#download"/></svg>Download ZIP<span>4.15 MiB</span>
+          <p class="lead">Read and edit PDFs offline. Change text, mark up a page and save a copy while keeping the original intact.</p>
+          <a class="download" href="https://github.com/OsamaRadwan/pdf-viewer/releases/download/v1.0.0-preview.3/PDFViewer-1.0.0-preview.3-win-x64.zip">
+            <svg aria-hidden="true"><use href="#download"/></svg>Download ZIP<span>4.20 MiB</span>
           </a>
           <p class="platform"><svg aria-hidden="true"><use href="#windows"/></svg>Windows 11 x64 <span aria-hidden="true">·</span> Unsigned preview</p>
         </div>
 
         <figure class="preview">
-          <a id="screen" href="./reader.png" aria-label="Enlarge the PDF Viewer screenshot" title="Enlarge preview">
-            <img id="reader" src="./reader.png" width="1084" height="751" alt="A field guide open in dark mode with page thumbnails and a highlighted search result." fetchpriority="high">
+          <a id="screen" href="./editor.png" aria-label="Enlarge the PDF Viewer screenshot" title="Enlarge preview">
+            <img id="reader" src="./editor.png" width="1084" height="751" alt="A field guide in dark mode with the edited title selected, highlighted text and a blue check mark." fetchpriority="high">
           </a>
           <figcaption>
             <div class="themes" role="group" aria-label="Screenshot appearance" hidden>
               <button type="button" data-mode="light" aria-pressed="false"><svg aria-hidden="true"><use href="#sun"/></svg>Light</button>
               <button type="button" data-mode="dark" aria-pressed="true"><svg aria-hidden="true"><use href="#moon"/></svg>Dark</button>
             </div>
-            <noscript><a href="./reader-light.png">Light mode preview</a></noscript>
-            <a id="enlarge" href="./reader.png"><svg aria-hidden="true"><use href="#expand"/></svg>Enlarge</a>
+            <noscript><a href="./editor-light.png">Light mode preview</a></noscript>
+            <a id="enlarge" href="./editor.png"><svg aria-hidden="true"><use href="#expand"/></svg>Enlarge</a>
           </figcaption>
         </figure>
       </div>
@@ -78,16 +77,16 @@
 
     <section class="wrap keys" aria-label="Useful keyboard shortcuts">
       <article>
-        <h2><svg aria-hidden="true"><use href="#search"/></svg>Find text <kbd>Ctrl + F</kbd></h2>
-        <p>Search a PDF’s text layer and jump between matches in either direction.</p>
+        <h2><svg aria-hidden="true"><use href="#edit"/></svg>Edit a PDF <kbd>Ctrl + E</kbd></h2>
+        <p>Double-click text to change it. Drag an image to move it or add a line of text to a scan.</p>
       </article>
       <article>
-        <h2><svg aria-hidden="true"><use href="#sidebar"/></svg>Browse pages <kbd>F4</kbd></h2>
-        <p>Open the sidebar to move through thumbnails or jump to a bookmark.</p>
+        <h2><svg aria-hidden="true"><use href="#undo"/></svg>Undo edits <kbd>Ctrl + Z</kbd></h2>
+        <p>Step back through pen strokes, highlights and page changes. Press Ctrl + Y to redo.</p>
       </article>
       <article>
-        <h2><svg aria-hidden="true"><use href="#printer"/></svg>Print pages <kbd>Ctrl + P</kbd></h2>
-        <p>Print a page range at actual size or fit it to the printable area.</p>
+        <h2><svg aria-hidden="true"><use href="#download"/></svg>Save a copy <kbd>Ctrl + S</kbd></h2>
+        <p>Pick a new filename to keep your edits. The app checks the copy before saving it.</p>
       </article>
     </section>
 
@@ -99,26 +98,27 @@
           <li><p><strong>Run <code>PDFViewer.exe</code>.</strong> Keep <code>pdfium.dll</code> beside it. The viewer runs directly from that folder.</p></li>
           <li><p><strong>Open a trusted PDF.</strong> Drop it into the window or press <span class="key-group"><kbd>Ctrl + O</kbd>.</span> Your default PDF app stays the same.</p></li>
         </ol>
-        <a class="text-link" href="https://github.com/OsamaRadwan/pdf-viewer/blob/v1.0.0-preview.2/GUIDE.txt">Full keyboard guide <svg aria-hidden="true"><use href="#external"/></svg></a>
+        <a class="text-link" href="https://github.com/OsamaRadwan/pdf-viewer/blob/v1.0.0-preview.3/GUIDE.txt">Full keyboard guide <svg aria-hidden="true"><use href="#external"/></svg></a>
       </section>
       <section id="release" aria-labelledby="release-title">
-        <h2 id="release-title">What’s new in Preview&nbsp;2</h2>
-        <p>Switch Windows themes without losing your place or selection. PDF colors stay intact on screen and in print. This release also improves menus across displays, keyboard focus and controls for restricted PDFs.</p>
+        <h2 id="release-title">What’s new in Preview&nbsp;3</h2>
+        <p>Edit individual text objects, move or remove images, highlight areas and draw with a pen. Rotate or delete pages, then save or print your changes. The editor follows your Windows light or dark theme.</p>
+        <p>Scans accept new text without OCR. Signed and protected PDFs stay read-only. Removing content is not secure redaction.</p>
         <ul class="resources">
-          <li><a href="https://github.com/OsamaRadwan/pdf-viewer/releases/tag/v1.0.0-preview.2">Release notes <svg aria-hidden="true"><use href="#external"/></svg></a></li>
-          <li><a href="https://github.com/OsamaRadwan/pdf-viewer/releases/download/v1.0.0-preview.2/PDFViewer-1.0.0-preview.2-source.zip">Source ZIP <svg aria-hidden="true"><use href="#download"/></svg></a></li>
-          <li><a href="https://github.com/OsamaRadwan/pdf-viewer/blob/v1.0.0-preview.2/docs/VALIDATION.md">Test report <svg aria-hidden="true"><use href="#external"/></svg></a></li>
+          <li><a href="https://github.com/OsamaRadwan/pdf-viewer/releases/tag/v1.0.0-preview.3">Release notes <svg aria-hidden="true"><use href="#external"/></svg></a></li>
+          <li><a href="https://github.com/OsamaRadwan/pdf-viewer/releases/download/v1.0.0-preview.3/PDFViewer-1.0.0-preview.3-source.zip">Source ZIP <svg aria-hidden="true"><use href="#download"/></svg></a></li>
+          <li><a href="https://github.com/OsamaRadwan/pdf-viewer/blob/v1.0.0-preview.3/docs/VALIDATION.md">Test report <svg aria-hidden="true"><use href="#external"/></svg></a></li>
         </ul>
         <details>
           <summary>Verify the download</summary>
           <p>Run this command in PowerShell in the download folder. Compare the result with the portable ZIP’s SHA-256 below.</p>
-          <code class="command">Get-FileHash .\PDFViewer-1.0.0-preview.2-win-x64.zip</code>
+          <code class="command">Get-FileHash .\PDFViewer-1.0.0-preview.3-win-x64.zip</code>
           <div class="hash">
-            <code id="digest">b4d4a74b535c5022918471f13ad43e38b7458115ae2b0cc9f71ec78ec5265e04</code>
+            <code id="digest">3a0af96671d1593b9d073e5b25dd2cb0812af3328d985ecfcb5a869f2a447306</code>
             <button type="button" id="copy-hash" aria-label="Copy portable ZIP checksum" title="Copy checksum" hidden><svg aria-hidden="true"><use href="#copy"/></svg></button>
           </div>
           <span role="status" id="feedback"></span>
-          <a class="text-link" href="https://github.com/OsamaRadwan/pdf-viewer/releases/download/v1.0.0-preview.2/SHA256SUMS.txt">Checksums for both ZIPs <svg aria-hidden="true"><use href="#download"/></svg></a>
+          <a class="text-link" href="https://github.com/OsamaRadwan/pdf-viewer/releases/download/v1.0.0-preview.3/SHA256SUMS.txt">Checksums for both ZIPs <svg aria-hidden="true"><use href="#download"/></svg></a>
         </details>
       </section>
     </div>
@@ -137,7 +137,7 @@
       <h2 id="zoom-title">PDF Viewer</h2>
       <button type="button" aria-label="Close preview" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button>
     </div>
-    <a href="./reader.png" title="Open the original image"><img alt="" width="1084" height="751"></a>
+    <a href="./editor.png" title="Open the original image"><img alt="" width="1084" height="751"></a>
   </dialog>
 </body>
 </html>
