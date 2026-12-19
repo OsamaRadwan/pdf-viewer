@@ -51,11 +51,12 @@ void Theme::control(HWND child) const {
     wchar_t type[64]{};
     GetClassNameW(child, type, 64);
     bool edit = !lstrcmpiW(type, WC_EDITW);
+    bool combo = !lstrcmpiW(type, WC_COMBOBOXW);
     bool tree = !lstrcmpiW(type, WC_TREEVIEWW);
     const wchar_t* style = nullptr;
     if (dark)
-        style = edit && !(GetWindowLongPtrW(child, GWL_STYLE) & WS_VSCROLL) ? L"DarkMode_CFD"
-                                                                            : L"DarkMode_Explorer";
+        style = combo || (edit && !(GetWindowLongPtrW(child, GWL_STYLE) & WS_VSCROLL)) ? L"DarkMode_CFD"
+                                                                                       : L"DarkMode_Explorer";
     else if (!contrast && tree)
         style = L"Explorer";
     SetWindowTheme(child, style, nullptr);

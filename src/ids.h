@@ -1,7 +1,7 @@
 #pragma once
 #define APP_ICON 101
 #define APP_MENU 102
-#define APP_VERSION "1.0.0-preview.2"
+#define APP_VERSION "1.0.0-preview.3"
 #define APP_NAME L"PDF Viewer"
 #define D_PASSWORD 110
 #define D_TEXT 111
@@ -11,6 +11,10 @@
 #define D_HELP 115
 #define D_ABOUT 116
 #define D_ALERT 117
+#define D_EDIT_TEXT 118
+#define D_UNSAVED 119
+#define D_DELETE_PAGE 120
+#define D_PEN 121
 #define C_OPEN 1001
 #define C_NEW 1002
 #define C_RELOAD 1003
@@ -57,7 +61,20 @@
 #define C_CANCEL 1044
 #define C_HIDE_FIND 1045
 #define C_CLEAR 1046
-#define C_LAST_CMD 1046
+#define C_EDIT 1047
+#define C_PICK 1048
+#define C_REWRITE 1049
+#define C_ADD_TEXT 1050
+#define C_HIGHLIGHT 1051
+#define C_INK 1052
+#define C_STYLE 1053
+#define C_REMOVE 1054
+#define C_ROTATE_PAGE 1055
+#define C_DELETE_PAGE 1056
+#define C_UNDO 1057
+#define C_REDO 1058
+#define C_SAVE_EDIT 1059
+#define C_LAST_CMD 1059
 #define C_RECENT 1100
 #define UI_CANVAS 1200
 #define UI_PAGE 1201
@@ -92,3 +109,7 @@
 #define UI_HEADING 1230
 #define UI_SECURITY 1231
 #define UI_DIALOG_ICON 1232
+#define UI_FONT 1233
+#define UI_POINTS 1234
+#define UI_COLOR 1235
+#define UI_SWATCH 1236

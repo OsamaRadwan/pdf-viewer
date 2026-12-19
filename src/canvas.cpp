@@ -68,6 +68,12 @@ void Window::changed(bool interactive) {
     if (!loaded())
         return;
     ++gen.view;
+    editor.hover = {};
+    if (editor.selected.valid()) {
+        auto [first, last] = layout.visible();
+        if (editor.selectedPage < first || editor.selectedPage > last)
+            editor.selected = {};
+    }
     prefetched = false;
     hoverText.clear();
     hoverPage = waitingClick = -1;
@@ -304,6 +310,8 @@ void Window::paintMarks(HDC dc, int index) {
         mark(find.match->boxes, 0, int(find.match->boxes.size()), RGB(255, 213, 68));
     if (selection.valid() && selection.page == index)
         mark(selection.data->boxes, selection.first, selection.after, RGB(150, 207, 255));
+    if (editor.active)
+        paintEditor(dc, index);
 }
 
 void Window::ensureCurrentThumb() {
@@ -393,6 +401,10 @@ const Link* Window::linkAt(int page, Point at) const {
     return nullptr;
 }
 void Window::updateHover(Point at) {
+    if (ready() && editor.active) {
+        editHover(at);
+        return;
+    }
     hoverPage = ready() ? layout.hit(at) : -1;
     std::wstring text;
     auto cursor = hand ? IDC_HAND : IDC_ARROW;
@@ -462,6 +474,10 @@ void Window::mouseDown(Point p, bool middle) {
     SetFocus(canvas);
     clearSelection();
     message.clear();
+    if (editor.active && !middle) {
+        editDown(p, false);
+        return;
+    }
     updateHover(p);
     int index = layout.hit(p);
     lastMouse = p;
@@ -483,6 +499,10 @@ void Window::mouseDown(Point p, bool middle) {
 void Window::mouseMove(Point p) {
     if (!ready())
         return;
+    if (editor.gesture && !editor.released) {
+        editMove(p);
+        return;
+    }
     if (panning) {
         if (std::abs(p.x - clickAt.x) + std::abs(p.y - clickAt.y) > unit(3))
             waitingClick = -1;
@@ -509,6 +529,10 @@ void Window::mouseMove(Point p) {
     updateHover(p);
 }
 void Window::mouseUp(Point p) {
+    if (editor.gesture && !editor.released) {
+        editUp(p);
+        return;
+    }
     if (!ready() || (!panning && !selection.dragging))
         return;
     bool click = panning ? waitingClick >= 0 : !selection.moved;
@@ -582,6 +606,12 @@ LRESULT Window::documentMessage(HWND h, UINT msg, WPARAM w, LPARAM l) {
     case WM_MBUTTONDOWN:
         mouseDown(p, msg == WM_MBUTTONDOWN);
         return 0;
+    case WM_LBUTTONDBLCLK:
+        if (ready() && editor.active)
+            editDown(p, true);
+        else
+            mouseDown(p, false);
+        return 0;
     case WM_MOUSEMOVE:
         mouseMove(p);
         return 0;
@@ -591,9 +621,15 @@ LRESULT Window::documentMessage(HWND h, UINT msg, WPARAM w, LPARAM l) {
         return 0;
     case WM_CAPTURECHANGED:
         panning = selection.dragging = false;
+        if (editor.gesture && !editor.released)
+            cancelGesture();
         return 0;
     case WM_MOUSELEAVE:
         hoverPage = -1;
+        if (editor.hover.valid()) {
+            editor.hover = {};
+            redraw();
+        }
         hoverText.clear();
         updateStatus();
         return 0;

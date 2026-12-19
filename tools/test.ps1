@@ -40,7 +40,7 @@ try {
         Invoke-ViewerCheck 'probe' '.\.build\probe.exe' @()
         Invoke-ViewerCheck 'native' '.\.build\tests.exe' @()
     }
-    foreach ($mode in 'theme','keys','clipboard') {
+    foreach ($mode in 'theme','keys','clipboard','editor') {
         Invoke-ViewerCheck $mode '.\.build\ui.exe' @($mode)
     }
     Invoke-ViewerCheck 'access' '.\.build\bench.exe' @('access')

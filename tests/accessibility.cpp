@@ -190,6 +190,33 @@ void verifyAccessibility(HWND frame) {
         pending);
     client.check(frame, C_NEXT_MATCH, L"Next match");
     action(frame, C_HIDE_FIND);
+    client.check(frame, C_EDIT, L"Edit PDF");
+    action(frame, C_EDIT);
+    client.check(frame, C_EDIT, L"Done editing");
+    client.check(frame, C_PICK, L"Select, selected");
+    client.check(frame, C_REWRITE, L"Edit text", false);
+    client.check(frame, C_ADD_TEXT, L"Add text");
+    client.check(frame, C_HIGHLIGHT, L"Highlight");
+    client.check(frame, C_INK, L"Draw");
+    client.check(frame, C_STYLE, L"Style");
+    client.check(frame, C_REMOVE, L"Remove", false);
+    client.check(frame, C_ROTATE_PAGE, L"Rotate page");
+    client.check(frame, C_DELETE_PAGE, L"Delete page");
+    client.check(frame, C_UNDO, L"Undo", false);
+    client.check(frame, C_REDO, L"Redo", false);
+    client.check(frame, C_SAVE_EDIT, L"Save as", false);
+    action(frame, C_INK);
+    client.check(frame, C_INK, L"Draw, selected");
+    {
+        Modal style(frame, C_STYLE);
+        client.check(style.dialog, UI_POINTS, L"width");
+        client.check(style.dialog, UI_COLOR, L"Color");
+        client.check(style.dialog, IDOK, L"Apply");
+    }
+    action(frame, C_EDIT);
+    client.check(frame, C_EDIT, L"Edit PDF");
+    expect(!IsWindowVisible(GetDlgItem(frame, C_PICK)), "Editing tools should be hidden");
+    puts("PASS editor toolbar names, enabled states, active tool and pen controls");
     {
         Modal info(frame, C_INFO);
         client.check(info.dialog, UI_FILENAME, L"File name");

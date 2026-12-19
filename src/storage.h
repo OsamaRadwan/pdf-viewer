@@ -44,6 +44,10 @@ class Source {
     bool sameFile(HANDLE handle) const;
 };
 using Progress = std::function<void(int, int)>;
+using WriteBlock = std::function<void(const void*, DWORD)>;
+void writePdf(const Source& src, const std::wstring& dest, bool replace, const Cancel& stop,
+              const std::function<void(const WriteBlock&)>& produce,
+              const std::function<void(const std::wstring&)>& validate = {});
 void copyPdf(const Source& src, const std::wstring& dest, bool replace, const Cancel& stop = {},
              const Progress& progress = {});
 

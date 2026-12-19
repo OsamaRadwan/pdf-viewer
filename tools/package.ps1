@@ -9,7 +9,7 @@ function Write-ViewerArchive([string]$base, [string[]]$paths, [string]$output) {
     $directory = (Resolve-Path -LiteralPath $base).Path
     $entries = [string[]]($paths | ForEach-Object { $_.Replace('\','/') })
     [Array]::Sort($entries,[StringComparer]::Ordinal)
-    $stamp = [DateTimeOffset]::new(2026,12,15,0,0,0,[TimeSpan]::Zero)
+    $stamp = [DateTimeOffset]::new(2026,12,19,0,0,0,[TimeSpan]::Zero)
     $tmp = "$output.$([Guid]::NewGuid().ToString('N')).tmp"
     $stream = [IO.File]::Open($tmp,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::None)
     try {
@@ -77,14 +77,17 @@ try {
 
     # Include only project files. Local PDFs, profiles, the design document,
     # compilers, generated fixture data and binaries stay out of the source ZIP.
-    $dev = @('.gitignore','.clang-format','Makefile','README.md','GUIDE.txt','build.ps1',
+    $dev = @('.gitattributes','.gitignore','.clang-format','Makefile','README.md','GUIDE.txt','build.ps1',
              'assets/viewer.ico','assets/viewer.rc','assets/viewer.manifest',
              'notices/README.txt','notices/GCC-COPYING.RUNTIME.txt','notices/GCC-COPYING3.txt',
              'tools/package.ps1','tools/icon.ps1','tools/test.ps1','tools/reference.ps1',
              'tests/fixtures.py','tests/verify.py','tests/metrics.py','tests/requirements.txt',
-             'docs/DEPENDENCIES.md','docs/VALIDATION.md','docs/reader.png','docs/reader-light.png')
+             'docs/DEPENDENCIES.md','docs/VALIDATION.md','docs/reader.png','docs/reader-light.png',
+             'docs/editor.png','docs/editor-light.png','docs/PREVIEW_2.md')
     foreach ($filter in 'src/*.cpp','src/*.h','tests/*.cpp','docs/results/*.csv',
-                         'docs/results/*.json','docs/results/*.log') {
+                         'docs/results/*.json','docs/results/*.log',
+                         'docs/results/preview3/*.csv','docs/results/preview3/*.json',
+                         'docs/results/preview3/*.log') {
         $dev += @(Get-ChildItem -File -Path $filter | ForEach-Object { $_.FullName.Substring($root.Length+1) })
     }
     Write-ViewerArchive '.' $dev $source

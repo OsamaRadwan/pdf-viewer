@@ -11,6 +11,10 @@ enum class Kind {
     Close,
     Open,
     Commit,
+    Revise,
+    SaveEdit,
+    Elements,
+    Describe,
     Navigate,
     Measure,
     Screen,
@@ -37,6 +41,9 @@ struct Job {
     Tile tile{};
     FindRequest find;
     Destination destination;
+    Revision changes;
+    Element element;
+    bool replace{};
     bool renderJob() const {
         return kind == Kind::Screen || kind == Kind::Prefetch || kind == Kind::Thumbnail;
     }
@@ -55,6 +62,8 @@ struct Answer {
     std::unique_ptr<Match> match;
     std::vector<Link> links;
     std::vector<Bookmark> bookmarks;
+    std::vector<Element> elements;
+    TextSpec label;
 };
 class Pending {
     std::deque<Job> jobs;

@@ -47,6 +47,32 @@ struct FileDetails {
     int page{};
     bool known{};
 };
+enum class Leave { Stay, Open, Reload, Close, Exit };
+enum class EditTask { None, Revise, Save, Inspect };
+struct Editor {
+    bool active{};
+    int tool = C_PICK;
+    EditTask task{};
+    Revision past, future, nextFuture;
+    Revision pendingMarks;
+    std::shared_ptr<const Edit> saved;
+    Leave afterSave{};
+    std::wstring nextPath, savedPath;
+    int objectsPage = -1, requestedPage = -1, selectedPage = -1;
+    int selectStep{};
+    Id request{};
+    std::vector<Element> objects;
+    Element selected, hover;
+    std::optional<Edit> gesture;
+    bool waitingPick{}, released{}, doubleClick{};
+    COLORREF ink = RGB(0, 96, 200), marker = RGB(255, 224, 40);
+    float width = 2;
+    TextSpec newText;
+    bool busy() const { return task != EditTask::None; }
+    bool drawing() const { return task == EditTask::Revise && !pendingMarks.empty(); }
+    std::shared_ptr<const Edit> head() const { return past.empty() ? nullptr : past.back(); }
+    bool dirty() const { return head() != saved; }
+};
 
 std::wstring controlText(HWND handle);
 void setText(HWND control, const std::wstring& s);
@@ -58,6 +84,10 @@ void showText(HWND owner, const PageText& text);
 void showInfo(HWND owner, const FileDetails& details);
 void showPreferences(HWND owner, Preferences& prefs, Settings& settings);
 void simpleDialog(HWND owner, int id);
+bool editTextDialog(HWND owner, TextSpec& value);
+bool penDialog(HWND owner, COLORREF& color, float& width, bool marker);
+int savePrompt(HWND owner);
+bool confirmPageRemoval(HWND owner, int page);
 HDC printDialog(HWND owner, const DocumentInfo& doc, int page, PrintPlan& plan);
 void openFolder(const std::wstring& path);
 void newWindow();
@@ -107,6 +137,7 @@ class Window {
     History history;
     Search find;
     Selection selection;
+    Editor editor;
     Cache pages{pageBudget}, thumbs{thumbBudget};
     int edge = tileSize;
     bool moving{}, renderPending{}, prefetched{};
@@ -157,6 +188,29 @@ class Window {
     void resetDocument();
     void cancelTask();
     void startCopy();
+    bool guardEdits(Leave action, const std::wstring& path = {});
+    void saveDraft(Leave action = Leave::Stay, const std::wstring& path = {});
+    void saveDraftTo(std::wstring target, Leave action = Leave::Stay, const std::wstring& path = {});
+    void updateDraftTitle();
+    void revise(Edit change);
+    void applyRevision(Revision past, Revision future, int page);
+    void editAnswer(Answer& answer);
+    void editCommand(int id);
+    bool editEnabled(int id) const;
+    std::wstring editHint() const;
+    void selectTool(int tool);
+    void requestElements(int page);
+    void cycleObject(int direction);
+    void nudgeObject(int key, bool large);
+    Element elementAt(int page, Point uv) const;
+    void editHover(Point at);
+    void editDown(Point at, bool doubleClick);
+    void editMove(Point at);
+    void editUp(Point at);
+    void beginPick();
+    void completeGesture();
+    void cancelGesture();
+    void paintEditor(HDC dc, int page);
     void startPrint();
     void finishIo();
     void command(int id);

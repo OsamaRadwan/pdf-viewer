@@ -34,8 +34,13 @@ void Window::beginOpen(std::wstring path, bool fromReload) {
         return;
     }
     auto resolved = fullPath(path);
+    if (!guardEdits(fromReload ? Leave::Reload : Leave::Open, resolved))
+        return;
     if (GetCapture() == canvas)
         ReleaseCapture();
+    cancelGesture();
+    editor.requestedPage = -1;
+    editor.request = ++nextId;
     cancelSearch(false);
     if (engine.active())
         engine.cancel();
@@ -153,6 +158,7 @@ void Window::openAnswer(Answer& a) {
         saveState(false);
 }
 void Window::resetDocument() {
+    editor = {};
     pending.clear();
     cancelSearch(true);
     clearSelection();
@@ -189,6 +195,8 @@ void Window::resetDocument() {
     KillTimer(hwnd, settleTimer);
 }
 void Window::close(bool exit) {
+    if (phase != Phase::Closing && !guardEdits(exit ? Leave::Exit : Leave::Close))
+        return;
     closingApp = closingApp || exit;
     if (phase == Phase::Closing)
         return;
@@ -238,6 +246,26 @@ void Window::closeFinished() {
     SetFocus(item(UI_OPEN));
 }
 void Window::cancelTask() {
+    if (editor.busy()) {
+        if (engine.active() &&
+            (running == Kind::Revise || running == Kind::SaveEdit || running == Kind::Describe)) {
+            taskCancel = true;
+            engine.cancel();
+        } else {
+            pending.discard([](auto& j) {
+                return j.kind == Kind::Revise || j.kind == Kind::SaveEdit || j.kind == Kind::Describe;
+            });
+            editor.task = EditTask::None;
+            editor.nextFuture.clear();
+            editor.pendingMarks.clear();
+            cancelGesture();
+            status(L"Canceled. Your draft is unchanged.");
+        }
+        editor.afterSave = Leave::Stay;
+        placeControls();
+        syncControls();
+        return;
+    }
     if (phase == Phase::Opening) {
         cancelOpen();
         return;
@@ -253,8 +281,12 @@ void Window::cancelTask() {
         cancelSearch(true);
 }
 void Window::startCopy() {
-    if (!ready() || io.active())
+    if (!ready() || io.active() || editor.busy())
         return;
+    if (!editor.past.empty() || editor.dirty()) {
+        saveDraft();
+        return;
+    }
     auto file = nameOf(doc.source->path);
     auto path = pickFile(hwnd, true, file.substr(0, file.find_last_of(L'.')) + L" - Copy.pdf");
     if (path.empty())
@@ -267,7 +299,7 @@ void Window::startCopy() {
     syncControls();
 }
 void Window::startPrint() {
-    if (!ready() || io.active())
+    if (!ready() || io.active() || editor.busy())
         return;
     PrintPlan plan;
     auto dc = printDialog(hwnd, doc, layout.page, plan);
@@ -313,6 +345,15 @@ void Window::enqueue(Job job) {
     auto kind = job.kind;
     int parent = job.parent;
     if (!pending.add(std::move(job))) {
+        if (kind == Kind::Revise || kind == Kind::SaveEdit || kind == Kind::Describe) {
+            editor.task = EditTask::None;
+            editor.nextFuture.clear();
+            editor.pendingMarks.clear();
+        }
+        if (kind == Kind::Elements) {
+            editor.requestedPage = -1;
+            cancelGesture();
+        }
         if (printing)
             io.cancel();
         if (kind == Kind::Outline && tree.contains(parent))
@@ -427,7 +468,7 @@ void Window::pump() {
     if (engine.active() || !IsWindow(hwnd))
         return;
     std::optional<Job> next;
-    if (ready() && !pending.has(Kind::Commit) && !pending.has(Kind::Navigate)) {
+    if (ready() && !pending.has(Kind::Commit) && !pending.has(Kind::Navigate) && !editor.busy()) {
         next = visibleJob();
         bool now = next.has_value();
         if (renderPending != now) {
@@ -475,6 +516,10 @@ void Window::completed() {
             openAnswer(a);
         else if (j.printJob())
             io.reply(std::move(a));
+        else if (ready() && gen.document == j.version.document &&
+                 (j.kind == Kind::Revise || j.kind == Kind::SaveEdit || j.kind == Kind::Elements ||
+                  j.kind == Kind::Describe))
+            editAnswer(a);
         else if (ready() &&
                  gen.accepts(j.version, j.renderJob() || j.kind == Kind::Measure || j.kind == Kind::Links,
                              j.kind == Kind::Search) &&
@@ -490,6 +535,14 @@ void Window::completed() {
         if (!e.canceled)
             alert(hwnd, e.message);
     } catch (const std::bad_alloc&) {
+        if (j.kind == Kind::Revise || j.kind == Kind::SaveEdit || j.kind == Kind::Describe) {
+            editor.task = EditTask::None;
+            editor.nextFuture.clear();
+            editor.pendingMarks.clear();
+            taskCancel = false;
+            placeControls();
+            syncControls();
+        }
         pages.clear();
         thumbs.clear();
         clearSelection();

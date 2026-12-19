@@ -115,6 +115,7 @@ class Output {
             DeleteFileW(temp.c_str());
     }
     void write(const void* data, DWORD length) { writeAll(file.get(), data, length); }
+    const std::wstring& path() const { return temp; }
     void finish(const std::wstring& path, bool replace, const Cancel& stop = {},
                 const std::function<void()>& verify = {}) {
         if (!FlushFileBuffers(file.get()))
@@ -166,30 +167,48 @@ std::optional<DestinationStamp> guardDestination(const Source& src, const std::w
                             info.ftLastWriteTime.dwLowDateTime};
 }
 } // namespace
-void copyPdf(const Source& src, const std::wstring& dest, bool replace, const Cancel& stop,
-             const Progress& progress) {
+void writePdf(const Source& src, const std::wstring& dest, bool replace, const Cancel& stop,
+              const std::function<void(const WriteBlock&)>& produce,
+              const std::function<void(const std::wstring&)>& validate) {
     auto original = guardDestination(src, dest, replace);
     check(stop);
     Output file(dest);
-    constexpr DWORD block = 256 * 1024;
-    auto buffer = std::make_unique<unsigned char[]>(block);
-    int last = -1;
-    for (uint64_t offset = 0; offset < src.size();) {
+    uint64_t written = 0;
+    produce([&](const void* data, DWORD length) {
         check(stop);
-        DWORD count = DWORD(std::min<uint64_t>(block, src.size() - offset));
-        if (!src.read(offset, buffer.get(), count))
-            fail(L"Unable to read the open version of this PDF.");
-        file.write(buffer.get(), count);
-        offset += count;
-        int pct = int((offset * 100) / src.size());
-        if (progress && pct != last) {
-            last = pct;
-            progress(pct, 100);
-        }
-    }
+        written += length;
+        if (written > maxFile)
+            fail(L"The edited PDF would exceed the 2 GiB file limit.");
+        file.write(data, length);
+    });
+    if (!written)
+        fail(L"No PDF data was written.");
     file.finish(dest, original.has_value(), stop, [&] {
+        if (validate)
+            validate(file.path());
         if (guardDestination(src, dest, replace) != original)
-            fail(L"The destination changed during the copy. Check it and choose Save Copy again.");
+            fail(L"The destination changed during the save. Check it and choose another filename.");
+    });
+}
+void copyPdf(const Source& src, const std::wstring& dest, bool replace, const Cancel& stop,
+             const Progress& progress) {
+    writePdf(src, dest, replace, stop, [&](const WriteBlock& write) {
+        constexpr DWORD block = 256 * 1024;
+        auto buffer = std::make_unique<unsigned char[]>(block);
+        int last = -1;
+        for (uint64_t offset = 0; offset < src.size();) {
+            check(stop);
+            DWORD count = DWORD(std::min<uint64_t>(block, src.size() - offset));
+            if (!src.read(offset, buffer.get(), count))
+                fail(L"Unable to read the open version of this PDF.");
+            write(buffer.get(), count);
+            offset += count;
+            int pct = int((offset * 100) / src.size());
+            if (progress && pct != last) {
+                last = pct;
+                progress(pct, 100);
+            }
+        }
     });
 }
 

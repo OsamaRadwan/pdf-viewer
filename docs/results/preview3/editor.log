@@ -1,0 +1,6 @@
+PASS edit existing and add text, highlight, ink, cancel stroke, undo/redo, unsaved prompts, save, reopen, search and 100–300% DPI
+PASS scan move/remove, redo branch invalidation, page rotation, delete confirmation, undo deletion and discard
+PASS 12 rapid strokes, individual undo, Ctrl+S cancellation, failed save keeps draft, successful save then close
+PASS F6 object selection and precise keyboard moves under view rotation
+PASS zoomed page 3 editing with thumbnails, double-click replacement, color mode changes and retained selection
+Peak raster in flight: 1789872 bytes. Peak text reservation: 6674 bytes.

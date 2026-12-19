@@ -1,0 +1,3 @@
+PASS keyboard navigation, editing focus, Tab order, zoom, rotation, search, Escape priority, reload and close
+PASS native hand drag, Ctrl+wheel at off-center pointer, text and link hit testing across 96-288 DPI and four rotations
+Peak raster in flight: 1278284 bytes. Peak text reservation: 19532 bytes.

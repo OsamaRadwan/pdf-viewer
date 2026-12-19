@@ -1,9 +1,10 @@
 #pragma once
 #include "storage.h"
+#include "edits.h"
 #include <array>
 
 namespace pdf {
-// All native PDF handles are private to engine.cpp and its calling thread.
+// All native PDF handles stay on the engine thread.
 class Library {
   public:
     Library();
@@ -22,7 +23,7 @@ struct Password {
 struct DocumentInfo {
     std::shared_ptr<const Source> source;
     int pages{};
-    bool canCopy{}, canPrint{}, lowResolution{}, hasForms{};
+    bool canCopy{}, canPrint{}, lowResolution{}, hasForms{}, canEdit{};
 };
 struct Properties {
     std::wstring title, author;
@@ -67,6 +68,7 @@ struct Match {
 class Document {
     struct Impl;
     std::unique_ptr<Impl> impl;
+    Document(std::shared_ptr<const Source> source, Password* password);
     std::unique_ptr<PageText> readText(int page, bool geometry, bool search, const Cancel& stop);
 
   public:
@@ -82,6 +84,10 @@ class Document {
     std::vector<Bookmark> children(int parent);
     Position resolve(const Destination& dest);
     Properties properties() const;
+    std::vector<Element> elements(int page, const Cancel& stop = {});
+    TextSpec describe(int page, const Element& element);
+    std::unique_ptr<Document> revised(const Revision& changes, const Cancel& stop = {}) const;
+    void saveEdited(const std::wstring& path, bool replace, const Cancel& stop = {});
 };
 Tile previewTile(Id id, int page, Size points, int rotation, int maxW, int maxH, Purpose purpose);
 } // namespace pdf

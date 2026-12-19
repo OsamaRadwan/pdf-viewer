@@ -8,12 +8,16 @@ int priority(Kind k) {
     case Kind::Open:
     case Kind::Close:
     case Kind::Commit:
+    case Kind::Revise:
+    case Kind::SaveEdit:
+    case Kind::Describe:
         return 0;
     case Kind::Navigate:
     case Kind::Measure:
     case Kind::Screen:
         return 1;
     case Kind::Text:
+    case Kind::Elements:
     case Kind::Links:
     case Kind::Properties:
     case Kind::Outline:
@@ -54,23 +58,37 @@ class Sessions {
         if (j.kind == Kind::Commit)
             return;
         check(stop);
-        if (j.kind == Kind::Open) {
-            auto next = std::make_unique<Document>(j.path, j.password.get());
+        if (j.kind != Kind::Open && (!current || j.version.document != currentId))
+            canceled();
+        if (j.kind == Kind::Open || j.kind == Kind::Revise) {
+            Id nextId = j.kind == Kind::Open ? j.version.document : j.ticket;
+            auto next = j.kind == Kind::Open ? std::make_unique<Document>(j.path, j.password.get())
+                                             : current->revised(j.changes, stop);
             check(stop);
             a.info = next->info();
             j.page = std::clamp(j.page, 0, a.info.pages - 1);
             a.size = next->size(j.page);
-            auto preview = previewTile(j.version.document, j.page, a.size, j.tile.rotation, j.tile.width,
-                                       j.tile.height, Purpose::Screen);
+            auto preview = previewTile(nextId, j.page, a.size, j.tile.rotation, j.tile.width, j.tile.height,
+                                       Purpose::Screen);
             a.raster = next->render(preview, stop);
             check(stop);
-            candidateId = j.version.document;
+            candidateId = nextId;
             candidate = std::move(next);
             return;
         }
-        if (!current || j.version.document != currentId)
-            canceled();
         switch (j.kind) {
+        case Kind::Elements:
+            a.elements = current->elements(j.page, stop);
+            break;
+        case Kind::Describe:
+            a.label = current->describe(j.page, j.element);
+            break;
+        case Kind::SaveEdit:
+            if (j.changes.empty())
+                copyPdf(*current->info().source, j.path, j.replace, stop);
+            else
+                current->saveEdited(j.path, j.replace, stop);
+            break;
         case Kind::Measure:
         case Kind::PrintSize:
             a.size = current->size(j.page);

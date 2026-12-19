@@ -32,6 +32,8 @@ bool Window::keyboard(MSG& msg) {
         return true;
     }
     if (key == VK_RETURN && !alt) {
+        if (focus == canvas && editEnabled(C_REWRITE))
+            return execute(C_REWRITE);
         if (id == UI_FIND)
             return execute(shift ? C_PREV_MATCH : C_NEXT_MATCH);
         if (id == UI_PAGE || id == UI_ZOOM) {
@@ -91,9 +93,13 @@ bool Window::keyboard(MSG& msg) {
         case 'P':
             return execute(C_PRINT);
         case 'S':
-            if (shift)
-                return execute(C_SAVE);
-            break;
+            return execute(shift || !editEnabled(C_SAVE_EDIT) ? C_SAVE : C_SAVE_EDIT);
+        case 'E':
+            return execute(C_EDIT);
+        case 'Z':
+            return execute(shift ? C_REDO : C_UNDO);
+        case 'Y':
+            return execute(C_REDO);
         case 'F':
             return execute(C_FIND);
         case 'G':
@@ -131,6 +137,10 @@ bool Window::keyboard(MSG& msg) {
         return false;
     }
     switch (key) {
+    case VK_DELETE:
+        if (focus == canvas && editEnabled(C_REMOVE))
+            return execute(C_REMOVE);
+        break;
     case VK_F1:
         return execute(C_KEYS);
     case VK_F3:
@@ -139,11 +149,22 @@ bool Window::keyboard(MSG& msg) {
         return execute(C_SIDEBAR);
     case VK_F5:
         return execute(C_RELOAD);
+    case VK_F6:
+        if (focus == canvas && editor.active && editor.tool == C_PICK && editEnabled(C_PICK)) {
+            cycleObject(shift ? -1 : 1);
+            return true;
+        }
+        return false;
     case VK_F11:
         return execute(C_FULLSCREEN);
     }
     if (!ready() || field || focus == item(UI_TREE) || focus == item(UI_LIST))
         return false;
+    if (focus == canvas && editor.active && editor.selected.valid() && key >= VK_LEFT && key <= VK_DOWN) {
+        if (editEnabled(C_REMOVE))
+            nudgeObject(key, shift);
+        return true;
+    }
     switch (key) {
     case VK_PRIOR:
     case VK_NEXT: {
@@ -211,6 +232,14 @@ void Window::commitField(int id) {
     syncControls(true);
 }
 void Window::escape() {
+    if (editor.busy()) {
+        cancelTask();
+        return;
+    }
+    if (editor.gesture) {
+        cancelGesture();
+        return;
+    }
     if (GetCapture() == canvas) {
         ReleaseCapture();
         clearSelection();
@@ -241,6 +270,10 @@ void Window::escape() {
         clearSelection();
         return;
     }
+    if (editor.active) {
+        selectTool(editor.tool == C_PICK && !editor.selected.valid() ? 0 : C_PICK);
+        return;
+    }
     if (full) {
         fullscreen();
         return;
@@ -251,6 +284,11 @@ void Window::escape() {
     }
 }
 void Window::command(int id) {
+    if (id >= C_EDIT && id <= C_SAVE_EDIT) {
+        if (ready())
+            editCommand(id);
+        return;
+    }
     if (id >= C_RECENT && id < C_RECENT + int(recentPaths.size())) {
         beginOpen(recentPaths[id - C_RECENT]);
         return;
@@ -258,7 +296,7 @@ void Window::command(int id) {
     switch (id) {
     case C_OPEN:
     case UI_OPEN:
-        if (phase != Phase::Closing && !io.active())
+        if (phase != Phase::Closing && !io.active() && !editor.busy())
             beginOpen(pickFile(hwnd, false));
         return;
     case C_NEW:
@@ -292,6 +330,8 @@ void Window::command(int id) {
         simpleDialog(hwnd, D_ABOUT);
         return;
     case C_FULLSCREEN:
+        if (editor.active && !full && !editor.busy())
+            selectTool(0);
         if (ready() || full)
             fullscreen();
         return;
@@ -395,6 +435,8 @@ void Window::command(int id) {
         break;
     case C_HAND:
     case C_SELECT_TOOL:
+        if (editor.active)
+            selectTool(0);
         hand = id == C_HAND;
         clearSelection();
         status(L"");

@@ -1,0 +1,28 @@
+reuse base 10280960 bytes, 411 handles, 67 GDI
+reuse 10 11440128 bytes, 412 handles, 65 GDI
+reuse 20 12722176 bytes, 412 handles, 65 GDI
+reuse 30 11898880 bytes, 412 handles, 65 GDI
+reuse 40 10059776 bytes, 412 handles, 65 GDI
+reuse 50 9936896 bytes, 412 handles, 65 GDI
+reuse 60 9060352 bytes, 412 handles, 65 GDI
+reuse 70 9035776 bytes, 412 handles, 65 GDI
+reuse 80 9068544 bytes, 412 handles, 65 GDI
+reuse 90 9064448 bytes, 412 handles, 65 GDI
+reuse 100 8941568 bytes, 412 handles, 65 GDI
+reuse 110 8953856 bytes, 412 handles, 65 GDI
+reuse 120 10108928 bytes, 412 handles, 65 GDI
+reuse 130 9105408 bytes, 412 handles, 65 GDI
+reuse 140 8990720 bytes, 412 handles, 65 GDI
+reuse 150 9076736 bytes, 412 handles, 65 GDI
+reuse 160 13012992 bytes, 409 handles, 65 GDI
+reuse 170 12013568 bytes, 409 handles, 65 GDI
+reuse 180 13197312 bytes, 409 handles, 65 GDI
+reuse 190 11911168 bytes, 409 handles, 65 GDI
+reuse 200 12054528 bytes, 409 handles, 65 GDI
+reuse 210 12013568 bytes, 409 handles, 65 GDI
+reuse 220 13144064 bytes, 409 handles, 65 GDI
+reuse 230 13037568 bytes, 409 handles, 65 GDI
+reuse 240 11964416 bytes, 409 handles, 65 GDI
+reuse 250 12177408 bytes, 409 handles, 65 GDI
+PASS 5 warm-ups and 250 open/read/close cycles with theme changes and retained selections
+Peak raster in flight: 1278284 bytes. Peak text reservation: 18380 bytes.

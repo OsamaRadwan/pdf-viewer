@@ -1,0 +1,3 @@
+PASS 30 posted Tab-to-focus-paint samples each during open, render, search and print
+Stress replacement including both sessions and earlier scenarios: peak private 108167168 bytes, peak working 156381184 bytes
+Peak raster in flight: 4192200 bytes. Peak text reservation: 6212 bytes.

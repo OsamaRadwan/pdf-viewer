@@ -1,0 +1,3 @@
+GUI measurement on private Win32 desktop, 1920x1080, system DPI 96
+PASS 30 paired traversals with and without thumbnails
+PASS all observed viewer processes closed cleanly

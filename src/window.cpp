@@ -24,6 +24,19 @@ constexpr Button buttons[] = {
     {C_WIDTH, 0, L"Fit width", L"Fit width (Ctrl+2)"},
     {C_FIND, 0xe721, L"Find", L"Find text (Ctrl+F)"},
     {C_PRINT, 0xe749, L"Print", L"Print (Ctrl+P)"},
+    {C_EDIT, 0xe70f, L"Edit", L"Show or hide PDF editing tools (Ctrl+E)"},
+    {C_PICK, 0xe7c2, L"Select", L"Double-click text to edit. Drag text or an image to move it."},
+    {C_REWRITE, 0xe70f, L"Edit text", L"Change selected text (Enter)"},
+    {C_ADD_TEXT, 0xe8d2, L"Add text", L"Click a point on the page to add text"},
+    {C_HIGHLIGHT, 0xe7e6, L"Highlight", L"Drag a rectangle to highlight an area"},
+    {C_INK, 0xe76d, L"Draw", L"Draw a freehand line"},
+    {C_STYLE, 0xe790, L"Style", L"Change pen width and color or the active highlighter color"},
+    {C_REMOVE, 0xe738, L"Remove", L"Remove the selected text or image (Delete)"},
+    {C_ROTATE_PAGE, 0xe7ad, L"Rotate page", L"Rotate the current page clockwise in the edited PDF"},
+    {C_DELETE_PAGE, 0xe74d, L"Delete page", L"Delete the current page from the edited PDF"},
+    {C_UNDO, 0xe7a7, L"Undo", L"Undo the last edit (Ctrl+Z)"},
+    {C_REDO, 0xe7a6, L"Redo", L"Redo the last edit (Ctrl+Y)"},
+    {C_SAVE_EDIT, 0xe792, L"Save as", L"Save an edited copy (Ctrl+S)"},
     {C_PREV_MATCH, 0xe70e, L"Previous match", L"Previous match (Shift+F3)"},
     {C_NEXT_MATCH, 0xe70d, L"Next match", L"Next match (F3)"},
     {C_HIDE_FIND, 0xe711, L"Close find", L"Close find (Esc)"},
@@ -189,7 +202,9 @@ void Window::createControls() {
     button(C_NEXT);
     button(C_MINUS);
     edit(UI_ZOOM, L"Zoom percentage, 25 to 800. Press Enter to apply.", 10, ES_CENTER);
-    for (int id : {C_PLUS, C_FIT, C_WIDTH, C_FIND, C_PRINT})
+    for (int id : {C_PLUS, C_FIT, C_WIDTH, C_EDIT, C_FIND, C_PRINT})
+        button(id);
+    for (int id = C_PICK; id <= C_SAVE_EDIT; ++id)
         button(id);
     edit(UI_FIND, L"Find text", 1024, ES_LEFT);
     button(C_PREV_MATCH);
@@ -256,9 +271,10 @@ void Window::placeControls() {
     int y = unit(7), bh = unit(32), editHeight = unit(24);
     barH = toolbar ? unit(47) : 0;
     findH = findBar && loaded() ? unit(43) : 0;
+    int editH = editor.active && toolbar && loaded() ? unit(45) : 0;
     statusH = (full && !io.active() && phase != Phase::Opening && !cancelPending) ? 0 : unit(29);
     sideW = panel != Panel::Hidden && loaded() ? std::min(w / 3, unit(207)) : 0;
-    top = barH + findH;
+    top = barH + findH + editH;
     int canvasH = std::max(1, h - top - statusH);
     int openWidth = narrow ? button : unit(79);
     int pageWidth = unit(loaded() && doc.pages > 99999 ? 74 : 51);
@@ -269,6 +285,9 @@ void Window::placeControls() {
     int right = w - pad - 2 * button - space;
     move(item(C_FIND), right, y, button, bh, toolbar);
     move(item(C_PRINT), right + button + space, y, button, bh, toolbar);
+    int editorWidth = w < unit(790) ? button : unit(79);
+    right -= editorWidth + space;
+    move(item(C_EDIT), right, y, editorWidth, bh, toolbar);
     int left = pad + button + openWidth + 2 * space;
     int centerW = 6 * button + pageWidth + totalWidth + zoomWidth + 9 * space;
     int x = std::max(left, (w - centerW) / 2);
@@ -290,6 +309,31 @@ void Window::placeControls() {
     bool fitButtons = x + button * 2 + space <= right;
     place(C_FIT, button, false, fitButtons);
     place(C_WIDTH, button, false, fitButtons);
+    // Retain the full set of commands in a narrow window. Keep as many
+    // labels as fit, starting with Save as and the primary editing tools.
+    constexpr int labelWidth[]{85, 99, 99, 106, 78, 77, 98, 126, 126, 0, 0, 92};
+    std::array<int, C_SAVE_EDIT - C_PICK + 1> widths;
+    widths.fill(button);
+    int gap = unit(3), extra = unit(narrow ? 4 : 10);
+    int available = w - 2 * pad - int(widths.size()) * (button + gap) - extra * 3;
+    for (int id : {C_SAVE_EDIT, C_PICK, C_ADD_TEXT, C_HIGHLIGHT, C_INK, C_REWRITE, C_DELETE_PAGE,
+                   C_ROTATE_PAGE, C_REMOVE, C_STYLE}) {
+        int width = unit(labelWidth[id - C_PICK]);
+        if (available >= width - button) {
+            available -= width - button;
+            widths[id - C_PICK] = width;
+        }
+    }
+    int ex = pad;
+    for (int id = C_PICK; id <= C_SAVE_EDIT; ++id) {
+        if (id == C_REMOVE || id == C_ROTATE_PAGE)
+            ex += extra;
+        if (id == C_UNDO)
+            ex = w - pad - widths.back() - 2 * button - gap * 2;
+        int width = widths[id - C_PICK];
+        move(item(id), ex, barH + findH + (editH - bh) / 2, width, bh, editH > 0);
+        ex += width + gap;
+    }
     bool finding = findH > 0;
     int fy = barH + (findH - bh) / 2;
     int fieldW = std::clamp(w / 3, unit(136), unit(324));
@@ -319,7 +363,8 @@ void Window::placeControls() {
     move(item(UI_HEADING), w / 2 - unit(145), mid - unit(compact ? 63 : 27), unit(290), unit(40), empty);
     move(item(UI_OPEN), w / 2 - unit(79), mid + unit(compact ? -12 : 38), unit(158), unit(43), empty);
     move(item(UI_HINT), w / 2 - unit(135), mid + unit(compact ? 40 : 90), unit(270), unit(24), empty);
-    bool task = io.active() || phase == Phase::Opening || find.active || cancelPending;
+    bool task = io.active() || phase == Phase::Opening || find.active || cancelPending ||
+                editor.task == EditTask::Save || editor.task == EditTask::Revise;
     int posWidth = loaded() ? std::min(w / 2, unit(228)) : 0;
     int stopWidth = task ? unit(83) : 0;
     move(item(UI_STATUS), pad, h - statusH + 1, w - 2 * pad - posWidth - stopWidth, statusH - 1, statusH > 0);
@@ -339,8 +384,10 @@ void Window::paintFrame(HDC dc) {
     fill(dc, c, colors.surface);
     if (barH)
         fill(dc, {0, barH - 1, w, barH}, colors.line);
-    if (findH) {
+    if (findH || editor.active) {
         fill(dc, {0, barH, w, top - 1}, colors.chrome);
+        if (findH && editor.active)
+            fill(dc, {0, barH + findH - 1, w, barH + findH}, colors.line);
         fill(dc, {0, top - 1, w, top}, colors.line);
     }
     if (sideW) {
@@ -370,16 +417,17 @@ void Window::drawButton(const DRAWITEMSTRUCT& d) {
     auto dc = d.hDC;
     RECT r = d.rcItem;
     bool disabled = d.itemState & ODS_DISABLED;
-    bool primary = id == UI_OPEN;
+    bool primary = id == UI_OPEN || (id == C_SAVE_EDIT && !disabled);
+    bool editBar = id >= C_PICK && id <= C_SAVE_EDIT;
     bool pressed = (d.itemState & ODS_SELECTED) || (id == C_SIDEBAR && panel != Panel::Hidden) ||
-                   (id == C_FIND && findBar) || (id == C_PAGES && panel == Panel::Pages) ||
-                   (id == C_OUTLINE && panel == Panel::Outline) ||
+                   (editor.active && (id == C_EDIT || id == editor.tool)) || (id == C_FIND && findBar) ||
+                   (id == C_PAGES && panel == Panel::Pages) || (id == C_OUTLINE && panel == Panel::Outline) ||
                    (ready() && ((id == C_FIT && layout.opts.fit == Fit::Page) ||
                                 (id == C_WIDTH && layout.opts.fit == Fit::Width)));
     bool over = hovered == id && !disabled;
     bool tinted = (pressed || over) && !disabled;
     bool light = id == C_HIDE_FIND || id == C_PREV_MATCH || id == C_NEXT_MATCH || id == C_CANCEL || primary;
-    fill(dc, r, light ? colors.chrome : colors.surface);
+    fill(dc, r, light || editBar ? colors.chrome : colors.surface);
     COLORREF fg = disabled && !primary                     ? colors.disabled
                   : primary || (tinted && colors.contrast) ? colors.onAccent
                   : pressed                                ? colors.accent
@@ -390,13 +438,14 @@ void Window::drawButton(const DRAWITEMSTRUCT& d) {
                             : colors.hover;
         rounded(dc, r, unit(primary ? 13 : 9), bg);
     }
-    if ((id == C_OPEN && r.right >= unit(75)) || primary) {
-        int iconLeft = primary ? unit(24) : unit(6);
+    if (((id == C_OPEN || id == C_EDIT || editBar) && r.right >= unit(72)) || id == UI_OPEN) {
+        int iconLeft = id == UI_OPEN ? unit(24) : unit(6);
         RECT icon{iconLeft, 0, iconLeft + unit(21), r.bottom};
         drawLabel(dc, fonts.icons, fg, icon, {&b->glyph, 1});
         RECT text = r;
-        text.left = icon.right + unit(primary ? 10 : 5);
-        drawLabel(dc, fonts.strong, fg, text, b->label, DT_LEFT | DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX);
+        text.left = icon.right + unit(id == UI_OPEN ? 10 : 5);
+        auto label = id == C_EDIT && editor.active ? L"Done" : b->label;
+        drawLabel(dc, fonts.strong, fg, text, label, DT_LEFT | DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX);
     } else if (id == C_WIDTH) {
         int x = r.right / 2, y = r.bottom / 2, half = unit(8), inner = unit(5), stem = unit(6);
         auto pen = CreatePen(PS_SOLID, std::max(1, unit(1)), fg);
@@ -431,11 +480,21 @@ void Window::syncControls(bool resetFields) {
     for (int id : {C_SIDEBAR, UI_PAGE, UI_ZOOM, C_MINUS, C_PLUS, C_FIT, C_WIDTH, C_FIND, UI_FIND,
                    C_PREV_MATCH, C_NEXT_MATCH, UI_CASE, C_PAGES, C_OUTLINE, UI_TREE, UI_LIST})
         enable(id, valid);
-    enable(C_OPEN, !io.active() && phase != Phase::Closing);
+    enable(C_OPEN, !io.active() && phase != Phase::Closing && !editor.busy());
     enable(UI_OPEN, !io.active() && phase != Phase::Closing);
     enable(C_PREV, valid && layout.page > 0);
     enable(C_NEXT, valid && layout.page + 1 < doc.pages);
-    enable(C_PRINT, valid && doc.canPrint && !io.active());
+    enable(C_PRINT, valid && doc.canPrint && !io.active() && !editor.busy());
+    for (int id = C_EDIT; id <= C_SAVE_EDIT; ++id) {
+        enable(id, editEnabled(id));
+        auto label = std::wstring(describe(id)->label);
+        if (id == C_EDIT)
+            label = editor.active ? L"Done editing" : L"Edit PDF";
+        else if (editor.active && editor.tool == id)
+            label += L", selected";
+        name(item(id), label);
+        InvalidateRect(item(id), nullptr, FALSE);
+    }
     enable(C_CANCEL, !taskCancel && !cancelPending);
     changingEdit = true;
     std::wstring number = has ? std::to_wstring(layout.page + 1) : L"0";
@@ -488,6 +547,12 @@ void Window::updateStatus() {
         value = L"Canceling search…";
     else if (io.active())
         value = ioStatus;
+    else if (editor.task == EditTask::Save)
+        value = L"Saving and checking the edited PDF…";
+    else if (editor.task == EditTask::Revise)
+        value = L"Applying edit…";
+    else if (editor.task == EditTask::Inspect)
+        value = L"Reading selected text…";
     else if (!hoverText.empty())
         value = hoverText;
     else if (find.active)
@@ -497,6 +562,10 @@ void Window::updateStatus() {
         value = message;
     else if (renderPending)
         value = L"Rendering…";
+    else if (editor.active)
+        value = editHint();
+    else if (editor.dirty())
+        value = L"Unsaved changes. Press Ctrl+S to save an edited copy.";
     else if (loaded() && (!doc.canCopy || !doc.canPrint || doc.lowResolution)) {
         if (!doc.canCopy)
             value = L"Copy restricted. ";
@@ -555,10 +624,15 @@ void Window::refreshMenu() {
     };
     for (int id = C_RELOAD; id <= C_ZOOM; ++id)
         enable(id, ready());
-    enable(C_OPEN, !io.active() && phase != Phase::Closing);
-    enable(C_RELOAD, ready() && !io.active());
-    enable(C_SAVE, ready() && !io.active());
-    enable(C_PRINT, ready() && doc.canPrint && !io.active());
+    enable(C_OPEN, !io.active() && phase != Phase::Closing && !editor.busy());
+    enable(C_RELOAD, ready() && !io.active() && !editor.busy());
+    enable(C_SAVE, ready() && !io.active() && !editor.busy());
+    enable(C_PRINT, ready() && doc.canPrint && !io.active() && !editor.busy());
+    for (int id = C_EDIT; id <= C_SAVE_EDIT; ++id)
+        enable(id, editEnabled(id));
+    checkItem(C_EDIT, editor.active);
+    for (int id : {C_PICK, C_ADD_TEXT, C_HIGHLIGHT, C_INK})
+        checkItem(id, editor.active && id == editor.tool);
     enable(C_COPY, ready() && doc.canCopy && (selection.valid() || find.match));
     for (int id : {C_COPY_PAGE, C_TEXT, C_SELECT})
         enable(id, ready() && doc.canCopy);
@@ -572,7 +646,7 @@ void Window::refreshMenu() {
     enable(C_EXIT, true);
     enable(C_PREFS, true);
     enable(C_FULLSCREEN, loaded() || full);
-    enable(C_CANCEL, io.active() || phase == Phase::Opening || find.active);
+    enable(C_CANCEL, io.active() || phase == Phase::Opening || find.active || editor.busy());
     checkItem(C_FIT, layout.opts.fit == Fit::Page);
     checkItem(C_WIDTH, layout.opts.fit == Fit::Width);
     checkItem(C_ACTUAL, layout.opts.fit == Fit::Manual && layout.opts.zoom == 1.);
@@ -581,7 +655,7 @@ void Window::refreshMenu() {
     checkItem(C_OUTLINE, panel == Panel::Outline);
     checkItem(C_CONTINUOUS, layout.opts.continuous);
     checkItem(C_SINGLE, !layout.opts.continuous);
-    checkItem(C_SELECT_TOOL, !hand);
+    checkItem(C_SELECT_TOOL, !hand && !editor.active);
     checkItem(C_HAND, hand);
     checkItem(C_FULLSCREEN, full);
 }

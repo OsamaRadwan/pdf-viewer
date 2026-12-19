@@ -1,6 +1,6 @@
 # Build and dependency record
 
-This record applies to **PDF Viewer 1.0.0-preview.2** for Windows 11 x64. The [bootstrap script](../build.ps1) checks the two compressed archives by SHA-256 before extraction. It checks the PDFium DLL and its no-V8, no-XFA, non-debug and non-component flags on each invocation. The source package contains the native viewer code and build recipe. It does not bundle toolchains or the PDFium source tree.
+This record applies to **PDF Viewer 1.0.0-preview.3** for Windows 11 x64. The [bootstrap script](../build.ps1) checks the two compressed archives by SHA-256 before extraction. It checks the PDFium DLL and its no-V8, no-XFA, non-debug and non-component flags on each invocation. The source package contains the native viewer code and build recipe. It does not bundle toolchains or the PDFium source tree.
 
 ## Native viewer
 
@@ -34,7 +34,9 @@ target_os = "win"
 treat_warnings_as_errors = false
 ```
 
-PDFium is the only PDF implementation in the application. It provides random-access loading, page rendering, annotations, passive AcroForm appearances, character data and navigation. Screen and print paths share the same renderer. Only the engine thread calls into the DLL, including shutdown. This build performs no document scripting, automated actions or form input.
+PDFium is the only PDF implementation in the application. It provides random-access loading, page rendering, annotations, passive AcroForm appearances, character data, navigation, [page object editing](https://pdfium.googlesource.com/pdfium/+/9469fd74d12d2ed03cbbf600962d95cb032bf7b9/public/fpdf_edit.h) and [saving](https://pdfium.googlesource.com/pdfium/+/9469fd74d12d2ed03cbbf600962d95cb032bf7b9/public/fpdf_save.h). Screen and print paths share the same renderer. Only the engine thread calls into the DLL, including shutdown. This build performs no document scripting, automated actions or form input.
+
+The editor uses the [ICU library supplied with Windows](https://learn.microsoft.com/en-us/windows/win32/intl/international-components-for-unicode--icu-) for [Arabic shaping](https://unicode-org.github.io/icu-docs/apidoc/released/icu4c/ushape_8h.html) and [bidirectional text](https://unicode-org.github.io/icu-docs/apidoc/released/icu4c/ubidi_8h.html). It uses Windows normalization and GDI font APIs to map characters for extraction and to obtain installed fonts for new non-ASCII text. A PDF can include a subset of an installed font where embedding is permitted. The application package contains no font files.
 
 ## Inputs and hashes
 
@@ -52,12 +54,12 @@ For an engine update, inspect the release tree, revision, compiler recipe, disab
 
 | Payload | Bytes | Purpose |
 |---|---:|---|
-| `PDFViewer.exe` | 418,816 | Viewer, icon, menus, dialog resources, C++ and MinGW runtime code |
-| `pdfium.dll` | 8,073,216 | PDF parsing and rendering |
+| `PDFViewer.exe` | 532,992 | Viewer, icon, menus, dialog resources, C++ and MinGW runtime code |
+| `pdfium.dll` | 8,073,216 | PDF parsing, rendering, editing and saving |
 | `Notices/PDFium` | 135,150 | Binary package license, all 18 supplied component notices, VERSION and args.gn |
 | MinGW and GCC notices | 53,547 | Kit's runtime notice, GNU GPLv3 and GCC Runtime Library Exception |
-| Guide and notice index | 5,199 | Keyboard instructions and credits |
-| **Total** | **8,685,928** | **28 files** |
+| Guide and notice index | 7,443 | Keyboard instructions and credits |
+| **Total** | **8,802,348** | **28 files** |
 
 Static runtime code is counted inside the executable. The two GCC notice documents correspond to [GCC 16.2.0 COPYING3](https://gcc.gnu.org/git/?p=gcc.git;a=blob;f=COPYING3;hb=refs/tags/releases/gcc-16.2.0) and [COPYING.RUNTIME](https://gcc.gnu.org/git/?p=gcc.git;a=blob;f=COPYING.RUNTIME;hb=refs/tags/releases/gcc-16.2.0). The [notice index](../notices/README.txt) includes the FreeType and Independent JPEG Group credits.
 

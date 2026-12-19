@@ -1,34 +1,54 @@
 # PDF Viewer for Windows
 
-**1.0.0-preview.2 · Windows 11 x64 · English interface**
+**1.0.0-preview.3 · Windows 11 x64 · English interface**
 
-**[Download the portable ZIP](https://github.com/OsamaRadwan/pdf-viewer/releases/download/v1.0.0-preview.2/PDFViewer-1.0.0-preview.2-win-x64.zip)** · [Download page](https://osamaradwan.github.io/pdf-viewer/) · [Release notes and source](https://github.com/OsamaRadwan/pdf-viewer/releases/tag/v1.0.0-preview.2) · [SHA-256 checksums](https://github.com/OsamaRadwan/pdf-viewer/releases/download/v1.0.0-preview.2/SHA256SUMS.txt)
+**[Download the portable ZIP](https://github.com/OsamaRadwan/pdf-viewer/releases/download/v1.0.0-preview.3/PDFViewer-1.0.0-preview.3-win-x64.zip)** · [Download page](https://osamaradwan.github.io/pdf-viewer/) · [Release notes and source](https://github.com/OsamaRadwan/pdf-viewer/releases/tag/v1.0.0-preview.3) · [SHA-256 checksums](https://github.com/OsamaRadwan/pdf-viewer/releases/download/v1.0.0-preview.3/SHA256SUMS.txt)
 
-A portable, read-only PDF viewer built with C++20, Win32 and PDFium. It opens one document per process. Local reading works offline, with no account, tray application, automatic updater or document index.
+A portable PDF viewer and editor built with C++20, Win32 and PDFium. It opens one document per process. Reading and editing work offline, with no account, tray application, automatic updater or document index.
 
-![Dark mode with search and page thumbnails in a sample field guide](docs/reader.png)
+![Editing a field guide in dark mode with a selected title, yellow highlight and blue pen stroke](docs/editor.png)
 
 ## Follow the Windows app theme
 
 The viewer picks up Light or Dark from **Settings → Personalization → Colors**. In Custom mode it follows the **default app mode**. The taskbar can use a different color. Changing the app mode updates open viewer windows and dialogs without closing the document or losing the search result. Windows contrast themes take priority. There is no separate theme preference or background polling.
 
-Pages, thumbnails and printouts retain the document colors. Windows controls system file pickers, print dialogs and printer properties, which may look different. [View the same page in light mode](docs/reader-light.png).
+Pages, thumbnails and printouts retain the document colors. Windows controls system file pickers, print dialogs and printer properties, which may look different. [View the editor in light mode](docs/editor-light.png).
 
 ## Start reading
 
-Extract the entire `PDFViewer-1.0.0-preview.2-win-x64.zip` archive. Keep `pdfium.dll` beside `PDFViewer.exe` and run the executable. Press **Ctrl+O**, drop one PDF into the window, or use Windows **Open with**. The viewer also accepts a single quoted path.
+Extract the entire `PDFViewer-1.0.0-preview.3-win-x64.zip` archive. Keep `pdfium.dll` beside `PDFViewer.exe` and run the executable. Press **Ctrl+O**, drop one PDF into the window, or use Windows **Open with**. The viewer also accepts a single quoted path.
 
 ```powershell
 .\PDFViewer.exe "D:\Reading files\دليل المدينة.pdf"
 ```
 
-Use **F4** for thumbnails and bookmarks, **Ctrl+F** for search, and **F1** for the keyboard guide. **Edit → Current Page Text** opens a read-only, selectable view of the page's text layer. **File → Save Copy** preserves the exact open version of the PDF, including its encryption. The Windows print dialog includes a **PDF scaling** tab.
+Use **F4** for thumbnails and bookmarks, **Ctrl+F** for search, and **F1** for the keyboard guide. **Edit → Current Page Text** opens a read-only, selectable view of the page's text layer. With no edits, **File → Save Copy** preserves the exact open version of the PDF, including its encryption. The Windows print dialog includes a **PDF scaling** tab.
 
 Read the [quick guide](GUIDE.txt) for shortcuts, settings, print behavior and limits. The viewer leaves Windows file associations unchanged.
 
+## Edit an existing PDF
+
+Open a trusted file and choose **Edit** or press **Ctrl+E**. The editing toolbar appears above the page. Choose **Done** to return to reading with your draft still open.
+
+| To do this | Use these controls |
+|---|---|
+| Change existing text | Double-click a text object or select it and press **Enter**. Choose the font, size and color, then apply the change. |
+| Add text | Choose **Add text** and click the start of the line, including on a scan. |
+| Move or remove text and images | Use **Select** to drag the object or press **Delete**. **F6** and **Shift+F6** cycle through objects. Arrow keys move the selection by 1 point, or 10 with Shift. |
+| Mark up a page | Drag **Highlight** over an area or use **Draw** for freehand lines. **Style** changes the tool color and pen width. |
+| Rotate or delete a page | Choose **Rotate page** or **Delete page**. **Ctrl+R** rotates the view only. |
+| Undo or redo | Press **Ctrl+Z** or **Ctrl+Y**. Each pen stroke is a separate change. |
+| Save the draft | Press **Ctrl+S**, choose another filename, and review the copy. **Save Copy** also includes edits. Printing uses the open draft. |
+
+An asterisk marks unsaved changes. The editor checks the new file before moving it into place. The original PDF stays unchanged. Closing, reloading or opening another file offers to save unsaved work first. The window retains up to 512 edits. Save and reopen the copy to start a new history.
+
+**Editing limits.** Text is edited one PDF object at a time, without paragraph reflow. A line can consist of several objects. Some original fonts contain only a subset of letters, so the viewer may use a fallback font. Complex scripts and unusual font encodings can limit what is editable. Scans accept new text and marks, but words inside an image require OCR. Nested artwork and form fields are outside the editor. Highlights and pen strokes are saved as page graphics.
+
+Signed and protected documents stay read-only. **Removing objects or pages is not secure redaction.** Review links and bookmarks after deleting a page.
+
 ## Build from the source ZIP
 
-For a byte-for-byte rebuild of Preview 2, start from the [published source ZIP](https://github.com/OsamaRadwan/pdf-viewer/releases/download/v1.0.0-preview.2/PDFViewer-1.0.0-preview.2-source.zip) or [release tag](https://github.com/OsamaRadwan/pdf-viewer/tree/v1.0.0-preview.2). The main branch also contains the download website and newer documentation.
+For a byte-for-byte rebuild of Preview 3, start from the [published source ZIP](https://github.com/OsamaRadwan/pdf-viewer/releases/download/v1.0.0-preview.3/PDFViewer-1.0.0-preview.3-source.zip) or [release tag](https://github.com/OsamaRadwan/pdf-viewer/tree/v1.0.0-preview.3). The main branch also contains the download website and newer documentation.
 
 Use a writable directory on Windows 11 x64, PowerShell, and the Windows `curl.exe` and `tar.exe` commands. The tested environment used PowerShell 7.7.0. In the extracted source folder run the following commands.
 
@@ -57,10 +77,10 @@ $python = (Resolve-Path .build\venv\Scripts\python.exe).Path
 With **Microsoft Print to PDF** enabled and `pdftoppm.exe` on PATH, run the print and performance checks. All print jobs explicitly name the Windows PDF driver and write local files under `.build`. The print-dialog test changes a scaling choice, then cancels the dialog.
 
 ```powershell
-.\tools\test.ps1 -Python $python -WithPrint -Benchmark -FreshFiles
+.\tools\test.ps1 -Python $python -WithPrint -Endurance -Benchmark -FreshFiles
 ```
 
-The base suite checks live theme changes, keyboard navigation, clipboard text, UI Automation and the shell open command. It isolates the Windows app color preference and shell class within the test process. The UI tests use temporary profiles and a separate desktop. The clipboard test additionally requires a noninteractive window station.
+The base suite checks saved edits, undo and redo, data preservation, live theme changes, keyboard navigation, clipboard text, UI Automation and the shell open command. It isolates the Windows app color preference and shell class within the test process. The UI tests use temporary profiles and a separate desktop. The clipboard test additionally requires a noninteractive window station.
 
 - `-FreshFiles` measures 220 launches using new, unbuffered file copies. It writes about 1.88 GB cumulatively and deletes the copies between runs. System caches remain enabled.
 - `-InspectPrinters` reads capabilities and checks printable areas on installed Microsoft IPP Class Driver queues. It sends no jobs. Drivers may contact printers and take time to respond.
@@ -73,7 +93,7 @@ Test failures return an error. Logs appear in `.build\final`, measurement CSVs i
 Recalculate the recorded startup, input, navigation, memory and idle results with just the Python standard library.
 
 ```powershell
-python tests\metrics.py docs\results --feedback docs\results\feedback.csv --navigation docs\results\navigation.csv --fresh docs\results\fresh.csv
+python tests\metrics.py docs\results\preview3 --feedback docs\results\preview3\feedback.csv --navigation docs\results\preview3\navigation.csv --fresh docs\results\preview3\fresh.csv
 ```
 
 ### Controlled cold measurements
@@ -92,16 +112,17 @@ The optional [reference test](tools/reference.ps1) runs one timed launch per Win
 | `main.cpp`, `window.cpp`, `commands.cpp`, `dialogs.cpp`, `ui.h` | Native window, keyboard focus, menus, controls and dialogs |
 | `theme.*` | Windows app mode, contrast colors, caption and control styles, menu drawing and keyboard access |
 | `session.cpp`, `worker.*` | Opening, staged replacement, generation checks, queueing, cancellation and thread ownership |
-| `engine.*` | All PDFium access, form appearances, clipping, text, search, destinations and document metadata |
+| `engine.*`, `edit_engine.*` | PDFium access, form appearances, clipping, text, search, destinations, editing and save verification |
+| `edits.h`, `editing.cpp`, `edit_canvas.cpp` | Editing commands, undo and redo, object picking, gestures and draft state |
 | `core.*`, `canvas.cpp` | Geometry, transforms, caches, page presentation, selection, pointer handling and scrolling |
-| `storage.*`, `printing.*` | Stable read-only file, byte-preserving copy, preferences, print sizing and band submission |
+| `storage.*`, `printing.*` | Stable read-only source, verified output, byte-preserving copy, preferences, print sizing and band submission |
 
-The engine thread owns all PDFium handles. The UI receives copied metadata and pixel buffers. A temporary I/O thread can save or spool while the engine supplies print bands. The viewer uses a 64 MiB page cache, an 8 MiB thumbnail cache, and separate 16 MiB allowances for text and in-flight raster buffers. PDFium and Windows can make other allocations.
+The engine thread owns all PDFium handles. The UI receives copied metadata and pixel buffers. A temporary I/O thread copies unmodified files or spools print bands. The engine thread writes and verifies edited PDFs. The viewer uses a 64 MiB page cache, an 8 MiB thumbnail cache, and separate 16 MiB allowances for text and in-flight raster buffers. PDFium and Windows can make other allocations.
 
 ## Compatibility and privacy
 
 - Local and Windows-accessible files up to 2 GiB. Windows may contact a server for a network path. Only an explicit click on a validated HTTP or HTTPS link requests a browser.
-- No editing, form input, signature verification, JavaScript, XFA, attachment launching, OCR or automatic recovery. Image-only pages remain viewable and printable when permitted.
+- No form input, signature verification, JavaScript, XFA, attachment launching, OCR or automatic recovery. Image-only pages remain viewable and printable when permitted.
 - Preferences live in `%LOCALAPPDATA%\LightweightPDFViewer\settings.dat`. Recent files and last-page restoration are separate opt-ins. Either can save up to 20 paths. The viewer does not maintain a disk cache of text, images or decrypted documents.
 - PDFium is hosted inside the viewer process. A parser fault can terminate the window. Cancellation waits for native operations to return. The viewer provides no sandbox.
 - The portable ZIP includes the exact third-party notices supplied with PDFium plus the MinGW-w64 and GCC runtime notices. See [dependency records](docs/DEPENDENCIES.md).

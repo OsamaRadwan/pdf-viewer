@@ -1,4 +1,4 @@
-PDF Viewer 1.0.0-preview.2
+PDF Viewer 1.0.0-preview.3
 Third-party acknowledgments
 
 The portable build includes the unmodified Windows x64 PDFium library,

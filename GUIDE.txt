@@ -1,4 +1,4 @@
-PDF Viewer 1.0.0-preview.2                              Windows 11 x64
+PDF Viewer 1.0.0-preview.3                              Windows 11 x64
 ======================================================================
 
 Extract the entire ZIP to one folder. Run PDFViewer.exe with pdfium.dll
@@ -19,7 +19,10 @@ Ctrl+O            Open a PDF
 Ctrl+N            New independent window
 Ctrl+W / Alt+F4   Close this document / Exit this window
 F5 / Alt+Enter    Reload from disk / File information
-Ctrl+Shift+S      Save an exact copy of the open file
+Ctrl+E            Show the editing tools or return to reading
+Ctrl+S            Save an edited copy
+Ctrl+Shift+S      Save a copy, including any edits
+Ctrl+Z / Ctrl+Y   Undo / Redo an edit
 Ctrl+P            Print
 F1                Keyboard shortcuts
 
@@ -53,10 +56,46 @@ through the tree. Enter follows a bookmark. Hover over a link to inspect
 its destination. Clicking a valid web link opens your default browser.
 The viewer needs no network connection to read local files.
 
+Edit a PDF
+----------
+Open a trusted PDF and click Edit or press Ctrl+E. The viewer keeps the
+original file intact. A star in the title means you have unsaved changes.
+
+Select      Double-click text to change it, or select it and press Enter.
+            Drag text or an image to move it. Delete removes the selection.
+            With the page focused, F6 and Shift+F6 cycle through objects.
+            Arrow keys move a selected object by one point. Hold Shift to
+            move ten points. There are 72 points in an inch.
+Add text    Click where the new line should start. Choose a font, size
+            and color, then click Add. You can type over a scanned page.
+Highlight   Drag a rectangle across an area. Choose Style to set the color.
+Draw        Drag to draw a line. Use Style to set the pen width and color.
+Rotate page Turn the current page clockwise in the saved PDF. Ctrl+R only
+            changes your view.
+Delete page Remove the current page after confirming. Keep at least one.
+
+Use Ctrl+Z and Ctrl+Y to step through changes. Done hides the tools and
+keeps the draft open. Ctrl+S opens Save As. Pick a different file from
+the original. Review the copy before sharing it. If you close, reload or
+open another PDF with unsaved work, you can save, discard or cancel.
+Undo history lives in this window. After 512 edits, save and reopen the
+copy to continue. Print uses the current draft, even before you save.
+
+Some PDFs split a line into several objects. Edit one at a time. Text
+does not wrap or push other content aside. Use a smaller size if needed.
+The editor tries the original font first and can substitute another face
+for missing letters. Some characters and complex scripts are unsupported.
+Words inside images, outlines and nested graphics cannot be changed.
+Highlights and pen strokes become page graphics in the saved PDF.
+
+Signed and protected files stay read-only. Removing content is not secure
+redaction. Hidden text, references, or other information can remain in
+the PDF. Review links and bookmarks after deleting a page.
+
 Files and printing
 ------------------
 A failed replacement leaves the old document open. Reload reads the path
-again. Save Copy uses the version already open and retains encryption.
+again. With no edits, Save Copy retains the exact bytes and encryption.
 File > Show in Folder and Copy File Path refer to the original path.
 
 Print uses physical page numbers. You can select all pages, the current
@@ -71,8 +110,9 @@ Privacy and limits
 Preferences are in %LOCALAPPDATA%\LightweightPDFViewer\settings.dat.
 File > Preferences offers two independent history options. Both start off.
 Either option can retain up to 20 paths. Use Clear History to remove them.
-No PDF reopens automatically. The viewer stores no passwords, PDF text or
-thumbnails on disk. Windows and other programs can retain clipboard,
+No PDF reopens automatically. The viewer stores no passwords or thumbnail
+cache. Saving uses a temporary file beside the chosen destination.
+Windows and other programs can retain clipboard,
 printing or file-dialog history independently.
 
 This preview reads files up to 2 GiB. It honors PDF copy and print limits.

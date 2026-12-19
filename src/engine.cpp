@@ -4,8 +4,13 @@
 #include <fpdf_text.h>
 #include <fpdf_formfill.h>
 #include <fpdf_progressive.h>
+#include <fpdf_signature.h>
+#include <fpdf_save.h>
+#include "edit_engine.h"
 #include <chrono>
 #include <unordered_set>
+#include <set>
+#include <exception>
 #include <cwctype>
 #include <cassert>
 
@@ -108,6 +113,7 @@ struct Document::Impl {
     std::vector<Node> nodes{{}};
     uint64_t bytesRead{};
     bool canRefresh{};
+    std::set<int> changedPages;
     static int readBlock(void* user, unsigned long pos, unsigned char* out, unsigned long count) {
         auto& self = *static_cast<Impl*>(user);
         if (!self.meta.source->read(pos, out, count))
@@ -169,6 +175,14 @@ struct Document::Impl {
             FORM_OnAfterLoadPage(forms.current, form);
         return forms.current;
     }
+    FPDF_TEXTPAGE textPage(int i) {
+        auto native = page(i);
+        if (!text)
+            text = FPDFText_LoadPage(native);
+        if (!text)
+            fail(L"Unable to read the text layer on this page.");
+        return text;
+    }
     Point point(double x, double y) const {
         int u{}, v{};
         if (!std::isfinite(x) || !std::isfinite(y) ||
@@ -225,9 +239,12 @@ struct Document::Impl {
     }
 };
 
-Document::Document(const std::wstring& path, Password* password) : impl(std::make_unique<Impl>()) {
+Document::Document(const std::wstring& path, Password* password)
+    : Document(std::make_shared<Source>(path), password) {
+}
+Document::Document(std::shared_ptr<const Source> source, Password* password)
+    : impl(std::make_unique<Impl>()) {
     auto& p = *impl;
-    auto source = std::make_shared<Source>(path);
     p.meta.source = source;
     p.access.m_FileLen = static_cast<unsigned long>(source->size());
     p.access.m_GetBlock = Impl::readBlock;
@@ -265,6 +282,8 @@ Document::Document(const std::wstring& path, Password* password) : impl(std::mak
     p.meta.canPrint = (bits & 4u) != 0;
     p.meta.lowResolution = p.meta.canPrint && FPDF_GetSecurityHandlerRevision(p.doc) >= 3 && !(bits & 2048u);
     p.meta.hasForms = formType == FORMTYPE_ACRO_FORM;
+    p.meta.canEdit =
+        (bits & 8u) && FPDF_GetSecurityHandlerRevision(p.doc) < 0 && FPDF_GetSignatureCount(p.doc) == 0;
     p.canRefresh = !password && formType == FORMTYPE_NONE && source->size() > 64 * MiB &&
                    FPDF_GetSecurityHandlerRevision(p.doc) < 0;
     p.bytesRead = 0;
@@ -278,6 +297,138 @@ Document::Document(const std::wstring& path, Password* password) : impl(std::mak
 Document::~Document() = default;
 const DocumentInfo& Document::info() const {
     return impl->meta;
+}
+namespace {
+void requireEditable(const DocumentInfo& info) {
+    if (!info.canEdit)
+        fail(L"Signed or protected PDFs can be viewed but cannot be edited.");
+}
+struct PdfWriter : FPDF_FILEWRITE {
+    const pdf::WriteBlock& write;
+    std::exception_ptr error;
+    explicit PdfWriter(const pdf::WriteBlock& block) : FPDF_FILEWRITE{}, write(block) {
+        version = 1;
+        WriteBlock = [](FPDF_FILEWRITE* output, const void* bytes, unsigned long n) -> int {
+            auto& self = *static_cast<PdfWriter*>(output);
+            if (self.error)
+                return 0;
+            try {
+                self.write(bytes, n);
+                return 1;
+            } catch (...) {
+                // Exceptions must never unwind across the PDFium callback.
+                self.error = std::current_exception();
+                return 0;
+            }
+        };
+    }
+};
+} // namespace
+std::vector<Element> Document::elements(int page, const Cancel& stop) {
+    requireEditable(info());
+    return PageEditor::elements(impl->page(page), stop);
+}
+TextSpec Document::describe(int page, const Element& element) {
+    requireEditable(info());
+    return PageEditor::describe(impl->page(page), element);
+}
+std::unique_ptr<Document> Document::revised(const Revision& changes, const Cancel& stop) const {
+    requireEditable(info());
+    if (changes.size() > maxEdits)
+        fail(L"Save and reopen the edited PDF before making more changes.");
+    check(stop);
+    // Build a candidate from the exact open file handle. Neither an interrupted
+    // operation nor a failed PDFium update can damage the visible revision.
+    auto next = std::unique_ptr<Document>(new Document(info().source, nullptr));
+    auto& p = *next->impl;
+    requireEditable(p.meta);
+    if (changes.empty())
+        return next;
+    p.canRefresh = false;
+    PageEditor editor(p.doc, changes);
+    for (size_t i = 0; i < changes.size(); ++i) {
+        check(stop);
+        const auto& edit = *changes[i];
+        auto page = p.page(edit.page);
+        if (edit.kind == EditKind::DeletePage) {
+            if (p.meta.pages <= 1)
+                fail(L"A PDF must keep at least one page.");
+            p.closePage();
+            FPDFPage_Delete(p.doc, edit.page);
+            if (FPDF_GetPageCount(p.doc) != p.meta.pages - 1)
+                fail(L"Could not remove this page.");
+            --p.meta.pages;
+            std::set<int> shifted;
+            for (int n : p.changedPages)
+                if (n != edit.page)
+                    shifted.insert(n > edit.page ? n - 1 : n);
+            shifted.insert(std::min(edit.page, p.meta.pages - 1));
+            p.changedPages = std::move(shifted);
+            continue;
+        }
+        p.changedPages.insert(edit.page);
+        if (edit.kind == EditKind::Rotate) {
+            int old = FPDFPage_GetRotation(page);
+            if (old < 0)
+                fail(L"This page has an invalid rotation.");
+            int turns = (old + 1) % 4;
+            FPDFPage_SetRotation(page, turns);
+            if (FPDFPage_GetRotation(page) != turns)
+                fail(L"Could not rotate this page.");
+        } else {
+            editor.apply(page, edit);
+            // Consecutive drawing strokes only append content. Serialize once
+            // per run. Reload before using object indices from a later preview.
+            if (i + 1 < changes.size() && changes[i + 1]->page == edit.page &&
+                (changes[i + 1]->kind == EditKind::Ink || changes[i + 1]->kind == EditKind::Highlight))
+                continue;
+            if (!FPDFPage_GenerateContent(page))
+                fail(L"Could not write the edited page.");
+        }
+        p.closePage();
+    }
+    check(stop);
+    return next;
+}
+void Document::saveEdited(const std::wstring& path, bool replace, const Cancel& stop) {
+    requireEditable(info());
+    auto& p = *impl;
+    p.closePage();
+    writePdf(
+        *p.meta.source, path, replace, stop,
+        [&](const WriteBlock& write) {
+            PdfWriter writer(write);
+            bool ok = FPDF_SaveAsCopy(p.doc, &writer, FPDF_NO_INCREMENTAL | FPDF_SUBSET_NEW_FONTS);
+            if (writer.error)
+                std::rethrow_exception(writer.error);
+            if (!ok)
+                fail(L"PDFium could not save the edited document.");
+        },
+        [&](const std::wstring& temp) {
+            Document saved(temp);
+            if (saved.info().pages != info().pages)
+                fail(L"The saved copy has an unexpected page count.");
+            for (int page : p.changedPages) {
+                check(stop);
+                auto expected = size(page), actual = saved.size(page);
+                if (std::abs(expected.w - actual.w) > .01 || std::abs(expected.h - actual.h) > .01)
+                    fail(L"The saved copy has unexpected page dimensions.");
+                // Font subsetting and character maps can change at serialization
+                // time even when the rendered page looks right. Compare the text
+                // streams directly, keeping only one page per reader open.
+                auto before = p.textPage(page), after = saved.impl->textPage(page);
+                int n = FPDFText_CountChars(before);
+                if (n < 0 || n != FPDFText_CountChars(after))
+                    fail(L"The saved copy changed the text on page " + std::to_wstring(page + 1) + L".");
+                for (int i = 0; i < n; ++i) {
+                    if (!(i % 512))
+                        check(stop);
+                    if (FPDFText_GetUnicode(before, i) != FPDFText_GetUnicode(after, i))
+                        fail(L"The saved copy changed the text on page " + std::to_wstring(page + 1) + L".");
+                }
+                saved.render(previewTile(0, page, actual, 0, 192, 192, Purpose::Thumbnail), stop);
+            }
+        });
 }
 Size Document::size(int page) {
     FS_SIZEF s{};
@@ -345,11 +496,7 @@ std::unique_ptr<PageText> Document::readText(int page, bool geometry, bool searc
     if (!search && !info().canCopy)
         fail(L"Text extraction and copying are restricted by this PDF.");
     auto& p = *impl;
-    auto native = p.page(page);
-    if (!p.text)
-        p.text = FPDFText_LoadPage(native);
-    if (!p.text)
-        fail(L"Unable to read the text layer on this page.");
+    p.textPage(page);
     int count = FPDFText_CountChars(p.text);
     if (count < 0)
         fail(L"Unable to measure the text layer on this page.");
@@ -366,10 +513,22 @@ std::unique_ptr<PageText> Document::readText(int page, bool geometry, bool searc
         result->boxes.reserve(units);
     if (search)
         result->indices.reserve(units);
-    for (int i = 0; i < count; ++i) {
-        if (!(i % 256))
+    int start = 0;
+    std::vector<int> order;
+    for (int pos = 0; pos < count; ++pos) {
+        if (!(pos % 256))
             check(stop);
-        unsigned u = FPDFText_GetUnicode(p.text, i);
+        unsigned u = FPDFText_GetUnicode(p.text, pos);
+        if (size_t(pos - start) >= order.size()) {
+            order.clear();
+            if (u >= 0x590 && u <= 0x8ff) {
+                order = rtlOrder(p.text, pos, count);
+                start = pos;
+            }
+        }
+        int i = order.empty() ? pos : order[pos - start];
+        if (i != pos)
+            u = FPDFText_GetUnicode(p.text, i);
         if (!u || u > 0x10ffff)
             continue;
         Box rect{};
@@ -438,7 +597,8 @@ std::unique_ptr<Match> Document::find(const FindRequest& req, const Cancel& stop
     result->page = req.page;
     result->first = first;
     result->after = end;
-    int offset = data->indices[first], count = data->indices[end - 1] - offset + 1;
+    auto range = std::minmax_element(data->indices.begin() + first, data->indices.begin() + end);
+    int offset = *range.first, count = *range.second - offset + 1;
     int rects = FPDFText_CountRects(impl->text, offset, count);
     size_t copied = info().canCopy ? (req.query.size() + 1) * sizeof(wchar_t) : 0;
     if (rects < 0 || rects > 8192 || !result->bytes.acquire(textBytes, 128 + copied + rects * sizeof(Box)))

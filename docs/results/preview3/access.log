@@ -1,0 +1,55 @@
+GUI measurement on private Win32 desktop, 1920x1080, system DPI 96
+Control 1001: enabled 1, focusable 1, name Open
+Control 1019: enabled 0, focusable 1, name Previous page
+Control 1020: enabled 1, focusable 1, name Next page
+Control 1201: enabled 1, focusable 1, name Go to page (Ctrl+G). Press Enter to jump.
+Control 1203: enabled 1, focusable 1, name Zoom percentage, 25 to 800. Press Enter to apply.
+Control 1040: enabled 1, focusable 1, name Show sidebar
+Control 1029: enabled 1, focusable 1, name Fit page, selected
+Control 1016: enabled 1, focusable 1, name Find
+Control 1006: enabled 1, focusable 1, name Print
+Control 1200: enabled 1, focusable 1, name PDF document. Page 1 / 4      67%. Use Page Up and Page Down to move.
+Found accessible child: File
+Found accessible child: Help
+Control 1019: enabled 1, focusable 1, name Previous page
+Control 1200: enabled 1, focusable 1, name PDF document. Page 2 / 4      67%. Use Page Up and Page Down to move.
+Control 1206: enabled 1, focusable 1, name Page thumbnails
+Found accessible child: Page 2
+Control 1040: enabled 1, focusable 1, name Hide sidebar
+Control 1039: enabled 1, focusable 1, name Bookmarks, selected
+Control 1207: enabled 1, focusable 1, name Document bookmarks
+Found accessible child: Section 1
+Control 1204: enabled 1, focusable 1, name Find text
+Control 1205: enabled 1, focusable 1, name Match case
+PASS 10 individual Match case toggles, 1 asynchronous transitions, UIA and native states agree
+Control 1017: enabled 1, focusable 1, name Next match
+Control 1047: enabled 1, focusable 1, name Edit PDF
+Control 1047: enabled 1, focusable 1, name Done editing
+Control 1048: enabled 1, focusable 1, name Select, selected
+Control 1049: enabled 0, focusable 1, name Edit text
+Control 1050: enabled 1, focusable 1, name Add text
+Control 1051: enabled 1, focusable 1, name Highlight
+Control 1052: enabled 1, focusable 1, name Draw
+Control 1053: enabled 1, focusable 1, name Style
+Control 1054: enabled 0, focusable 1, name Remove
+Control 1055: enabled 1, focusable 1, name Rotate page
+Control 1056: enabled 1, focusable 1, name Delete page
+Control 1057: enabled 0, focusable 1, name Undo
+Control 1058: enabled 0, focusable 1, name Redo
+Control 1059: enabled 0, focusable 1, name Save as
+Control 1052: enabled 1, focusable 1, name Draw, selected
+Control 1234: enabled 1, focusable 1, name Pen width (pt)
+Control 1235: enabled 1, focusable 1, name Color…
+Control 1: enabled 1, focusable 1, name Apply
+Control 1047: enabled 1, focusable 1, name Edit PDF
+PASS editor toolbar names, enabled states, active tool and pen controls
+Control 1220: enabled 1, focusable 1, name File name
+Control 1221: enabled 1, focusable 1, name Full path
+Control 1216: enabled 1, focusable 1, name Show recent files in the File menu
+Control 1217: enabled 1, focusable 1, name Remember the last page of each PDF
+Control 1046: enabled 0, focusable 1, name Clear History
+Control 1215: enabled 1, focusable 1, name Page 2  —  Read-only text
+Control 1013: enabled 1, focusable 1, name Select All
+Control 1012: enabled 1, focusable 1, name Copy
+PASS UI Automation names, focus, disabled and selected states, invoke, menus, outline and read-only page text
+PASS all observed viewer processes closed cleanly

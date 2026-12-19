@@ -186,6 +186,10 @@ void CALLBACK dialogTimer(HWND, UINT, UINT_PTR, DWORD) {
             if (inDialog) {
                 try {
                     inDialog(h);
+                } catch (const std::exception& e) {
+                    fprintf(stderr, "Dialog test: %s\n", e.what());
+                    unexpected = true;
+                    PostMessageW(h, WM_CLOSE, 0, 0);
                 } catch (...) {
                     unexpected = true;
                     PostMessageW(h, WM_CLOSE, 0, 0);
@@ -282,6 +286,292 @@ struct UiTest {
         bool handled = a.keyboard(msg);
         VERIFY(SetKeyboardState(original));
         return handled;
+    }
+    void editing() {
+        ShowWindow(frame, SW_SHOWNORMAL);
+        SetWindowPos(frame, nullptr, 0, 0, 1220, 887, SWP_NOZORDER);
+        open(L"o01.pdf", 1);
+        cmd(C_SINGLE);
+        cmd(C_FIT);
+        VERIFY(key('E', true));
+        settled();
+        VERIFY(a.editor.active && a.editor.objectsPage == 0 && !a.editor.objects.empty());
+        VERIFY(key(VK_F6) && a.editor.selected.valid());
+        int firstIndex = a.editor.selected.index;
+        VERIFY(key(VK_F6) && a.editor.selected.index != firstIndex);
+        VERIFY(key(VK_F6, false, true) && a.editor.selected.index == firstIndex);
+        VERIFY(!IsWindowEnabled(a.item(C_DELETE_PAGE)) && !IsWindowEnabled(a.item(C_UNDO)));
+        auto send = [&](UINT msg, double u, double v) {
+            auto position = a.layout.frame(a.layout.page).device({u, v}, a.layout.opts.rotation);
+            SendMessageW(a.canvas, msg, msg == WM_LBUTTONUP ? 0 : MK_LBUTTON,
+                         MAKELPARAM(int(std::round(position.x)), int(std::round(position.y))));
+        };
+        auto drag = [&](double x, double y, double x1, double y1) {
+            send(WM_LBUTTONDOWN, x, y);
+            send(WM_MOUSEMOVE, x1, y1);
+            send(WM_LBUTTONUP, x1, y1);
+            settled();
+        };
+        auto checkCount = [&](size_t count) {
+            settled();
+            VERIFY(a.editor.past.size() == count && !a.editor.busy() && a.ready());
+        };
+        auto answer = [&](const wchar_t* title, int id) {
+            inDialog = [=](HWND h) {
+                VERIFY(controlText(h) == title);
+                PostMessageW(h, WM_COMMAND, id, 0);
+            };
+        };
+        drag(.24, .153, .24, .153);
+        VERIFY(a.editor.selected.valid() && !a.editor.selected.image);
+        VERIFY(IsWindowEnabled(a.item(C_REWRITE)));
+        a.refreshTheme(ThemeMode::Dark);
+        screenshot(frame, L"edit-dark");
+        bool edited = false;
+        inDialog = [&](HWND h) {
+            VERIFY(controlText(h) == L"Edit text");
+            VERIFY(controlText(GetDlgItem(h, UI_VALUE)) == L"A walk among trees");
+            VERIFY(controlText(GetDlgItem(h, UI_POINTS)) == L"36");
+            SetDlgItemTextW(h, UI_VALUE, L"City trees in winter");
+            screenshot(h, L"edit-dialog");
+            edited = true;
+            PostMessageW(h, WM_COMMAND, IDOK, 0);
+        };
+        VERIFY(key(VK_RETURN));
+        checkCount(1);
+        inDialog = {};
+        VERIFY(edited && a.editor.dirty() && controlText(frame).starts_with(L"* "));
+        auto first = a.gen.document;
+        VERIFY(key('Z', true));
+        checkCount(0);
+        VERIFY(!a.editor.dirty() && a.gen.document != first && a.editor.future.size() == 1);
+        VERIFY(key('Y', true));
+        checkCount(1);
+        VERIFY(a.editor.dirty() && a.editor.future.empty());
+        answer(L"Edit text", IDCANCEL);
+        send(WM_LBUTTONDBLCLK, .24, .153);
+        send(WM_LBUTTONUP, .24, .153);
+        checkCount(1);
+        inDialog = {};
+        cmd(C_ADD_TEXT);
+        inDialog = [](HWND h) {
+            VERIFY(controlText(h) == L"Add text");
+            SetDlgItemTextW(h, UI_VALUE, L"Field visit approved");
+            SetDlgItemTextW(h, UI_POINTS, L"17");
+            SendDlgItemMessageW(h, UI_FONT, CB_SETCURSEL, 1, 0);
+            PostMessageW(h, WM_COMMAND, IDOK, 0);
+        };
+        drag(.32, .825, .32, .825);
+        inDialog = {};
+        checkCount(2);
+        cmd(C_HIGHLIGHT);
+        drag(.082, .51, .456, .545);
+        checkCount(3);
+        cmd(C_INK);
+        inDialog = [](HWND h) {
+            VERIFY(controlText(h) == L"Drawing style");
+            SetDlgItemTextW(h, UI_POINTS, L"3.5");
+            PostMessageW(h, WM_COMMAND, IDOK, 0);
+        };
+        cmd(C_STYLE);
+        inDialog = {};
+        VERIFY(a.editor.width == 3.5f);
+        send(WM_LBUTTONDOWN, .675, .81);
+        send(WM_MOUSEMOVE, .69, .84);
+        VERIFY(key(VK_ESCAPE));
+        send(WM_LBUTTONUP, .73, .78);
+        checkCount(3);
+        send(WM_LBUTTONDOWN, .675, .81);
+        send(WM_MOUSEMOVE, .69, .84);
+        send(WM_LBUTTONUP, .73, .78);
+        checkCount(4);
+        a.refreshTheme(ThemeMode::Light);
+        screenshot(frame, L"edit-light");
+        VERIFY(a.editor.dirty());
+        answer(L"Unsaved changes", IDCANCEL);
+        cmd(C_RELOAD);
+        checkCount(4);
+        cmd(C_CLOSE);
+        checkCount(4);
+        drop(fixture(L"o03.pdf"));
+        checkCount(4);
+        inDialog = {};
+        auto result = fullPath(L".build\\edit-ui.pdf");
+        a.saveDraftTo(result);
+        checkCount(4);
+        VERIFY(!a.editor.dirty() && fs::exists(result) && !controlText(frame).starts_with(L"* "));
+        cmd(C_UNDO);
+        checkCount(3);
+        VERIFY(a.editor.dirty());
+        cmd(C_REDO);
+        checkCount(4);
+        VERIFY(!a.editor.dirty());
+        for (int dpi : {96, 120, 144, 192, 288}) {
+            RECT bounds{0, 0, MulDiv(535, dpi, 96), MulDiv(438, dpi, 96)};
+            SendMessageW(frame, WM_DPICHANGED, MAKEWPARAM(dpi, dpi), LPARAM(&bounds));
+            settled();
+            if (dpi == 96)
+                screenshot(frame, L"edit-narrow");
+            RECT client{};
+            GetClientRect(frame, &client);
+            int previous = 0;
+            for (int i = C_PICK; i <= C_SAVE_EDIT; ++i) {
+                RECT button{};
+                GetWindowRect(a.item(i), &button);
+                MapWindowPoints(nullptr, frame, reinterpret_cast<POINT*>(&button), 2);
+                VERIFY(IsWindowVisible(a.item(i)) && button.left >= previous && button.right <= client.right);
+                VERIFY(button.bottom <= a.top && button.top >= a.barH);
+                previous = button.right;
+            }
+        }
+        RECT bounds{0, 0, 1100, 800};
+        SendMessageW(frame, WM_DPICHANGED, MAKEWPARAM(96, 96), LPARAM(&bounds));
+        settled();
+        cmd(C_EDIT);
+        VERIFY(!a.editor.active);
+        drop(result);
+        settled();
+        VERIFY(a.ready() && a.editor.past.empty() && !a.editor.dirty());
+        cmd(C_FIND);
+        SetWindowTextW(a.item(UI_FIND), L"City trees in winter");
+        cmd(C_NEXT_MATCH);
+        settled();
+        VERIFY(a.find.match && a.find.match->page == 0);
+        cmd(C_HIDE_FIND);
+        puts("PASS edit existing and add text, highlight, ink, cancel stroke, undo/redo, unsaved prompts, "
+             "save, reopen, search and 100–300% DPI");
+        open(L"m02-mixed-scan.pdf", 2);
+        cmd(C_EDIT);
+        cmd(C_FIT);
+        settled();
+        drag(.45, .5, .45, .5);
+        VERIFY(a.editor.selected.image);
+        screenshot(frame, L"edit-scan");
+        drag(.45, .5, .54, .53);
+        checkCount(1);
+        VERIFY(a.editor.objects.size() == 1 && a.editor.objects.front().image);
+        VERIFY(std::abs(a.editor.objects.front().bounds.left - .09) < .01);
+        drag(.45, .5, .45, .5);
+        VERIFY(a.editor.selected.image && !IsWindowEnabled(a.item(C_REWRITE)));
+        VERIFY(key(VK_DELETE));
+        checkCount(2);
+        VERIFY(a.editor.objects.empty());
+        cmd(C_UNDO);
+        checkCount(1);
+        cmd(C_ROTATE_PAGE);
+        checkCount(2);
+        VERIFY(a.editor.future.empty() && a.layout.geometry(0).points.w == 792);
+        answer(L"Delete page", IDCANCEL);
+        cmd(C_DELETE_PAGE);
+        checkCount(2);
+        answer(L"Delete page", IDYES);
+        cmd(C_DELETE_PAGE);
+        checkCount(3);
+        VERIFY(a.doc.pages == 1 && !IsWindowEnabled(a.item(C_DELETE_PAGE)));
+        cmd(C_UNDO);
+        checkCount(2);
+        VERIFY(a.doc.pages == 2 && a.layout.geometry(0).points.w == 792);
+        answer(L"Unsaved changes", IDNO);
+        cmd(C_CLOSE);
+        settled();
+        inDialog = {};
+        VERIFY(!a.loaded() && !a.editor.active && !a.editor.dirty());
+        puts("PASS scan move/remove, redo branch invalidation, page rotation, delete confirmation, undo "
+             "deletion and discard");
+        open(L"o01.pdf", 1);
+        cmd(C_INK);
+        settled();
+        for (int i = 0; i < 12; ++i) {
+            double x = .125 + i * .035;
+            send(WM_LBUTTONDOWN, x, .79);
+            send(WM_MOUSEMOVE, x + .01, .85);
+            send(WM_LBUTTONUP, x + .02, .79);
+        }
+        checkCount(12);
+        VERIFY(a.editor.pendingMarks.empty());
+        cmd(C_UNDO);
+        checkCount(11);
+        cmd(C_REDO);
+        checkCount(12);
+        bool canceledPicker = false;
+        inDialog = [&](HWND h) {
+            canceledPicker = true;
+            PostMessageW(h, WM_CLOSE, 0, 0);
+        };
+        VERIFY(key('S', true));
+        checkCount(12);
+        VERIFY(canceledPicker && a.editor.dirty());
+        bool blocked = false;
+        inDialog = [&](HWND h) {
+            blocked = controlText(GetDlgItem(h, UI_LABEL)).find(L"cannot be replaced") != std::wstring::npos;
+            PostMessageW(h, WM_COMMAND, IDOK, 0);
+        };
+        a.saveDraftTo(a.doc.source->path, Leave::Close);
+        checkCount(12);
+        inDialog = {};
+        VERIFY(blocked && a.editor.dirty() && a.ready());
+        auto saved = fullPath(L".build\\edit-strokes.pdf");
+        a.saveDraftTo(saved, Leave::Close);
+        settled();
+        VERIFY(!a.loaded() && fs::file_size(saved) > 1000);
+        puts("PASS 12 rapid strokes, individual undo, Ctrl+S cancellation, failed save keeps draft, "
+             "successful save then close");
+        // Capture the same live edited page in both palettes at a fixed scale.
+        RECT shot{0, 0, 1100, 810};
+        SendMessageW(frame, WM_DPICHANGED, MAKEWPARAM(96, 96), LPARAM(&shot));
+        open(L"o07.pdf", 20);
+        cmd(C_CONTINUOUS);
+        cmd(C_PAGES);
+        cmd(C_EDIT);
+        SetWindowTextW(a.item(UI_ZOOM), L"94%");
+        a.commitField(UI_ZOOM);
+        a.navigate(2);
+        settled();
+        auto title = a.layout.frame(2).device({.22, .15}, 0);
+        a.mouseMove(title);
+        settled();
+        inDialog = [](HWND h) {
+            VERIFY(controlText(h) == L"Edit text");
+            SetDlgItemTextW(h, UI_VALUE, L"City trees in winter");
+            PostMessageW(h, WM_COMMAND, IDOK, 0);
+        };
+        send(WM_LBUTTONDBLCLK, .22, .15);
+        send(WM_LBUTTONUP, .22, .15);
+        checkCount(1);
+        inDialog = {};
+        cmd(C_HIGHLIGHT);
+        drag(.233, .192, .420, .214);
+        cmd(C_INK);
+        send(WM_LBUTTONDOWN, .738, .155);
+        send(WM_MOUSEMOVE, .756, .17);
+        send(WM_LBUTTONUP, .795, .125);
+        checkCount(3);
+        cmd(C_PICK);
+        drag(.22, .15, .22, .15);
+        VERIFY(a.editor.selected.valid() && a.editor.selectedPage == 2);
+        for (auto mode : {ThemeMode::Dark, ThemeMode::Light}) {
+            a.refreshTheme(mode);
+            settled();
+            screenshot(frame, mode == ThemeMode::Dark ? L"editor" : L"editor-light");
+        }
+        auto oldLeft = a.editor.selected.bounds.left;
+        VERIFY(key(VK_RIGHT, false, true));
+        checkCount(4);
+        VERIFY(a.editor.selected.valid() &&
+               std::abs(a.editor.selected.bounds.left - oldLeft - 10. / 612) < .0001);
+        cmd(C_CW);
+        settled();
+        VERIFY(key(VK_UP));
+        checkCount(5);
+        VERIFY(a.editor.selected.valid() &&
+               std::abs(a.editor.selected.bounds.left - oldLeft - 9. / 612) < .0001);
+        puts("PASS F6 object selection and precise keyboard moves under view rotation");
+        answer(L"Unsaved changes", IDNO);
+        cmd(C_CLOSE);
+        settled();
+        inDialog = {};
+        puts("PASS zoomed page 3 editing with thumbnails, double-click replacement, color mode changes and "
+             "retained selection");
     }
     void themes() {
         ShowWindow(frame, SW_SHOWNORMAL);
@@ -1037,8 +1327,11 @@ struct UiTest {
         inDialog = {};
         VERIFY(tried && !a.doc.canCopy && !a.doc.canPrint);
         SendMessageW(frame, WM_INITMENU, WPARAM(a.menu), 0);
-        VERIFY(!IsWindowEnabled(a.item(C_PRINT)));
-        for (int id : {C_PRINT, C_COPY, C_COPY_PAGE, C_TEXT, C_SELECT})
+        VERIFY(!IsWindowEnabled(a.item(C_PRINT)) && !IsWindowEnabled(a.item(C_EDIT)));
+        cmd(C_EDIT);
+        VERIFY(!a.editor.active && !a.editor.dirty());
+        for (int id :
+             {C_PRINT, C_COPY, C_COPY_PAGE, C_TEXT, C_SELECT, C_EDIT, C_ADD_TEXT, C_ROTATE_PAGE, C_SAVE_EDIT})
             VERIFY((GetMenuState(a.menu, id, MF_BYCOMMAND) & MF_GRAYED) != 0);
         open(L"s01-long.pdf", 2000);
         SendMessageW(frame, WM_INITMENU, WPARAM(a.menu), 0);
@@ -1207,6 +1500,20 @@ struct UiTest {
         cmd(C_PLUS);
         settled(45000);
         VERIFY(a.message == L"Print job submitted." && fs::file_size(L".build/worker-print.pdf") > 1000);
+        Edit note{EditKind::Text, 0};
+        note.label = {L"Draft", 24, RGB(220, 18, 20), Typeface::Bold};
+        note.from = {.74, .31};
+        a.revise(std::move(note));
+        settled();
+        VERIFY(a.editor.dirty());
+        startPrint(L".build\\worker-edited-print.pdf");
+        settled(45000);
+        VERIFY(a.message == L"Print job submitted." &&
+               fs::file_size(L".build/worker-edited-print.pdf") > 1000);
+        cmd(C_UNDO);
+        settled();
+        VERIFY(!a.editor.dirty());
+        puts("PASS print an unsaved edited draft to the Microsoft PDF driver");
         open(L"s01-long.pdf", 2000);
         startPrint(L".build\\worker-cancel.pdf");
         a.cancelTask();
@@ -1365,6 +1672,7 @@ int wmain(int argc, wchar_t** argv) {
     bool timing = argc >= 2 && !wcscmp(argv[1], L"feedback");
     bool keys = argc >= 2 && !wcscmp(argv[1], L"keys");
     bool theme = argc >= 2 && !wcscmp(argv[1], L"theme");
+    bool editor = argc >= 2 && !wcscmp(argv[1], L"editor");
     bool endurance = argc >= 2 && !wcscmp(argv[1], L"endurance");
     // A separate window station has its own clipboard. Never read or change
     // the user's clipboard in the test suite, even if creation is denied.
@@ -1421,6 +1729,8 @@ int wmain(int argc, wchar_t** argv) {
         UiTest checks{*app};
         if (clipOnly)
             checks.tools();
+        else if (editor)
+            checks.editing();
         else if (picker)
             checks.dialogsAndPicker();
         else if (timing)
@@ -1441,7 +1751,7 @@ int wmain(int argc, wchar_t** argv) {
             if (argc > 1)
                 checks.printing();
         }
-        if (argc > 1 && !clipOnly && !picker && !timing && !keys && !theme)
+        if (argc > 1 && !clipOnly && !picker && !timing && !keys && !theme && !editor)
             checks.reuse(endurance);
         printf("Peak raster in flight: %zu bytes. Peak text reservation: %zu bytes.\n",
                rasterFlight.highWater(), textBytes.highWater());

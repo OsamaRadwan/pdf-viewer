@@ -5,8 +5,8 @@ LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
 1 RT_MANIFEST "viewer.manifest"
 APP_ICON ICON "viewer.ico"
 1 VERSIONINFO
- FILEVERSION 1,0,0,2
- PRODUCTVERSION 1,0,0,2
+ FILEVERSION 1,0,0,3
+ PRODUCTVERSION 1,0,0,3
  FILEFLAGSMASK 0x3fL
  FILEFLAGS VS_FF_PRERELEASE
  FILEOS VOS_NT_WINDOWS32
@@ -44,6 +44,7 @@ BEGIN
     MENUITEM SEPARATOR
     MENUITEM "&Save Copy…\tCtrl+Shift+S", C_SAVE
     MENUITEM "&Print…\tCtrl+P", C_PRINT
+    MENUITEM "Save &Edited PDF As…\tCtrl+S", C_SAVE_EDIT
     MENUITEM "Cancel &Task\tEsc", C_CANCEL
     MENUITEM SEPARATOR
     MENUITEM "File &Information…\tAlt+Enter", C_INFO
@@ -55,6 +56,24 @@ BEGIN
  END
  POPUP "&Edit"
  BEGIN
+    MENUITEM "&Edit PDF\tCtrl+E", C_EDIT
+    MENUITEM "&Undo\tCtrl+Z", C_UNDO
+    MENUITEM "&Redo\tCtrl+Y", C_REDO
+    MENUITEM SEPARATOR
+    POPUP "Editing &Tools"
+    BEGIN
+        MENUITEM "&Select Text or Image", C_PICK
+        MENUITEM "&Change Selected Text…\tEnter", C_REWRITE
+        MENUITEM "&Add Text", C_ADD_TEXT
+        MENUITEM "&Highlight Area", C_HIGHLIGHT
+        MENUITEM "&Draw", C_INK
+        MENUITEM "Pen and Highlight St&yle…", C_STYLE
+        MENUITEM "&Remove Selected Object\tDel", C_REMOVE
+        MENUITEM SEPARATOR
+        MENUITEM "Rotate &Page Clockwise", C_ROTATE_PAGE
+        MENUITEM "De&lete Current Page…", C_DELETE_PAGE
+    END
+    MENUITEM SEPARATOR
     MENUITEM "&Copy Selection\tCtrl+C", C_COPY
     MENUITEM "&Select Current Page Text\tCtrl+A", C_SELECT
     MENUITEM "Copy Current &Page Text", C_COPY_PAGE
@@ -107,6 +126,56 @@ BEGIN
 END
 
 #define DSTYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+D_EDIT_TEXT DIALOGEX 0,0,336,149
+STYLE DSTYLE
+CAPTION "Edit text"
+FONT 9, "Segoe UI"
+BEGIN
+    LTEXT "&Text", -1, 12,10,302,11
+    EDITTEXT UI_VALUE, 12,23,312,18, ES_AUTOHSCROLL
+    LTEXT "&Font", -1,12,50,157,11
+    COMBOBOX UI_FONT,12,63,158,110, CBS_DROPDOWNLIST | CBS_OWNERDRAWFIXED | CBS_HASSTRINGS | WS_VSCROLL | WS_TABSTOP
+    LTEXT "&Size (pt)",-1,180,50,50,11
+    EDITTEXT UI_POINTS,180,63,44,16,ES_AUTOHSCROLL
+    PUSHBUTTON "&Color…",UI_COLOR,235,62,63,18
+    CONTROL "", UI_SWATCH, "Static", SS_OWNERDRAW, 304,63,20,16
+    LTEXT "Text stays on one line. Use a smaller size if it overlaps nearby content.", UI_HINT,12,89,312,24
+    DEFPUSHBUTTON "Apply",IDOK,204,119,57,19
+    PUSHBUTTON "Cancel",IDCANCEL,267,119,57,19
+END
+D_PEN DIALOGEX 0,0,242,109
+STYLE DSTYLE
+CAPTION "Drawing style"
+FONT 9, "Segoe UI"
+BEGIN
+    LTEXT "Pen &width (pt)",UI_LABEL,12,13,103,13
+    EDITTEXT UI_POINTS,121,10,46,17,ES_AUTOHSCROLL
+    PUSHBUTTON "&Color…",UI_COLOR,12,38,83,19
+    CONTROL "", UI_SWATCH, "Static", SS_OWNERDRAW,121,39,46,17
+    DEFPUSHBUTTON "Apply",IDOK,110,79,57,19
+    PUSHBUTTON "Cancel",IDCANCEL,173,79,57,19
+END
+D_UNSAVED DIALOGEX 0,0,277,94
+STYLE DSTYLE
+CAPTION "Unsaved changes"
+FONT 9, "Segoe UI"
+BEGIN
+    LTEXT "Save your changes to an edited copy?",-1,12,12,253,13
+    LTEXT "Your original PDF will stay unchanged.",-1,12,31,253,16
+    DEFPUSHBUTTON "&Save As…",IDYES,58,62,63,20
+    PUSHBUTTON "&Discard",IDNO,130,62,63,20
+    PUSHBUTTON "Cancel",IDCANCEL,202,62,63,20
+END
+D_DELETE_PAGE DIALOGEX 0,0,257,91
+STYLE DSTYLE
+CAPTION "Delete page"
+FONT 9, "Segoe UI"
+BEGIN
+    LTEXT "",UI_LABEL,12,12,233,30,SS_NOPREFIX
+    PUSHBUTTON "&Delete page",IDYES,98,59,77,20
+    DEFPUSHBUTTON "Cancel",IDCANCEL,182,59,63,20
+END
+
 D_ALERT DIALOGEX 0,0,270,90
 STYLE DSTYLE
 CAPTION "PDF Viewer"
@@ -187,15 +256,17 @@ BEGIN
     LTEXT "Digital signatures are not verified.", -1,12,196,308,13
     DEFPUSHBUTTON "Close", IDOK,272,216,57,18
 END
-D_HELP DIALOGEX 0,0,342,243
+D_HELP DIALOGEX 0,0,342,292
 STYLE DSTYLE
 CAPTION "Keyboard Shortcuts"
 FONT 9, "Segoe UI"
 BEGIN
     LTEXT "Ctrl+O    /    Ctrl+N    /    Ctrl+W\nCtrl+P    /    Ctrl+Shift+S\nF5    /    Alt+Enter\n\nCtrl+G    /    F4\nCtrl+Home    /    Ctrl+End\nPage Up    /    Page Down\nAlt+Left    /    Alt+Right\n\nCtrl+Plus    /    Ctrl+Minus\nCtrl+0    /    Ctrl+1    /    Ctrl+2\nCtrl+R    /    Ctrl+Shift+R\n\nCtrl+F    /    F3    /    Shift+F3\nCtrl+A    /    Ctrl+C\nF11    /    Escape", -1,13,13,150,145
     LTEXT "Open, new window, close document\nPrint, save copy\nReload, file information\n\nGo to page, toggle sidebar\nFirst, last page\nMove one screen or page\nBack, forward\n\nZoom in, zoom out\nFit page, 100%, fit width\nRotate clockwise, counterclockwise\n\nFind, next, previous match\nSelect page text, copy selection\nFullscreen, dismiss or exit fullscreen", -1,163,13,174,145
-    LTEXT "Use Tab and Shift+Tab to move between controls. Hold Ctrl and scroll to zoom at the pointer. Use the middle mouse button to pan.", -1,13,166,313,33
-    DEFPUSHBUTTON "Close",IDOK,274,212,55,19
+    LTEXT "Ctrl+E    /    Ctrl+S\nCtrl+Z    /    Ctrl+Y\nF6    /    Shift+F6\nEnter    /    Delete\nArrow keys    /    Shift+arrows", -1,13,165,150,53
+    LTEXT "Toggle editor, save an edited copy\nUndo, redo\nSelect next or previous object\nEdit text, remove selected object\nMove selection by 1 or 10 points", -1,163,165,174,53
+    LTEXT "Use Tab and Shift+Tab to move between controls. Hold Ctrl and scroll to zoom at the pointer. Use the middle mouse button to pan.", -1,13,225,313,32
+    DEFPUSHBUTTON "Close",IDOK,274,261,55,19
 END
 D_ABOUT DIALOGEX 0,0,268,148
 STYLE DSTYLE
@@ -205,7 +276,7 @@ BEGIN
     CONTROL "", UI_DIALOG_ICON, "Static", SS_OWNERDRAW, 12,12,28,28
     LTEXT "PDF Viewer    " APP_VERSION, -1,49,15,205,14
     LTEXT "Windows x64     PDFium 161.0.8206.0", -1,49,32,205,14
-    LTEXT "Read-only, offline viewing. This build does not run PDF scripts, edit forms, support XFA, or verify signatures.", -1,14,57,239,32
+    LTEXT "Offline viewing and editing. Save changes to a separate PDF. Signed and protected files are read-only. Signatures are not verified.", -1,14,55,239,37
     LTEXT "Third-party notices are in the Notices folder.", -1,14,93,239,13
     DEFPUSHBUTTON "Close",IDOK,199,117,55,19
 END

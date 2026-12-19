@@ -13,6 +13,7 @@
 
 namespace fs = std::filesystem;
 using namespace pdf;
+void editorChecks(const fs::path& scratch);
 namespace {
 #define REQUIRE(...)                                                                                         \
     do {                                                                                                     \
@@ -283,7 +284,7 @@ void storage() {
                     }
                 });
             },
-            L"changed during the copy");
+            L"changed during the save");
         REQUIRE(read(target) == "external replacement");
         puts("PASS disk-full injection, denied final rename and destination substituted during a copy");
         for (auto& f : fs::directory_iterator(scratch))
@@ -645,6 +646,11 @@ int wmain(int argc, wchar_t** argv) {
                 printerCapabilities();
                 return;
             }
+            if (argc == 2 && !wcscmp(argv[1], L"editor")) {
+                Library lib;
+                editorChecks(scratch);
+                return;
+            }
             validation();
             geometry();
             caches();
@@ -652,6 +658,7 @@ int wmain(int argc, wchar_t** argv) {
             storage();
             Library lib;
             negatives();
+            editorChecks(scratch);
             corpus();
             largeStableReader();
             largeText();

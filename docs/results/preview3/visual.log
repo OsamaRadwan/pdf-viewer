@@ -1,0 +1,24 @@
+Source hashes unchanged for 32 files
+PASS edit-guide: text removal and replacement, selectable addition, visible highlight and ink, unrelated pixels preserved
+PASS edit-ui: text removal and replacement, selectable addition, visible highlight and ink, unrelated pixels preserved
+PASS edited Unicode, repeated saves, Arabic ligatures, rotated crops, page deletion, moved and removed images, forms, stamp, links and outline
+o01.pdf 0.627
+m01-arabic.pdf 0.679
+m02-mixed-scan.pdf 3.9
+m03-sizes.pdf 0.623
+m04-links.pdf 0.649
+m05-form.pdf 0.581
+m06-annot.pdf 0.636
+print-copies.pdf 1 2.112
+print-copies.pdf 2 2.112
+print-copies 2 sheet(s)
+print-ranges 3 sheet(s)
+print-all 5 sheet(s)
+print-current 1 sheet(s)
+print-stamp.pdf 1 2.236
+print-stamp 1 sheet(s)
+print-low-res 1 sheet(s)
+worker-print.pdf 1 2.112
+worker-print 1 sheet(s)
+feedback-print 4 sheet(s)
+PASS reference comparisons, printed copies, range page count, form values, stamp, low resolution and canceled output

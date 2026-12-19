@@ -134,6 +134,124 @@ struct PrefDialog {
 template <class T> T* dataFor(HWND h) {
     return reinterpret_cast<T*>(GetWindowLongPtrW(h, DWLP_USER));
 }
+struct StyleDialog {
+    TextSpec spec;
+    bool pen{}, marker{};
+};
+INT_PTR CALLBACK styleProc(HWND h, UINT msg, WPARAM w, LPARAM l) {
+    if (msg == WM_INITDIALOG) {
+        SetWindowLongPtrW(h, DWLP_USER, l);
+        auto& data = *dataFor<StyleDialog>(h);
+        auto& spec = data.spec;
+        if (data.pen) {
+            if (data.marker) {
+                SetWindowTextW(h, L"Highlight color");
+                SetDlgItemTextW(h, UI_LABEL, L"Highlight opacity is 47%.");
+                ShowWindow(GetDlgItem(h, UI_POINTS), SW_HIDE);
+            }
+        } else {
+            bool adding = spec.originalFont.empty();
+            SetWindowTextW(h, adding ? L"Add text" : L"Edit text");
+            if (adding)
+                SetDlgItemTextW(h, IDOK, L"Add");
+            auto field = GetDlgItem(h, UI_VALUE);
+            SendMessageW(field, EM_SETLIMITTEXT, maxEditText, 0);
+            SetWindowTextW(field, spec.text.c_str());
+            SendMessageW(field, EM_SETSEL, 0, -1);
+            auto list = GetDlgItem(h, UI_FONT);
+            SendMessageW(list, CB_SETITEMHEIGHT, 0, MulDiv(22, GetDpiForWindow(h), 96));
+            SendMessageW(list, CB_SETITEMHEIGHT, WPARAM(-1), MulDiv(20, GetDpiForWindow(h), 96));
+            if (!adding)
+                SendMessageW(list, CB_ADDSTRING, 0, LPARAM((L"Original · " + spec.originalFont).c_str()));
+            for (auto face : {L"Sans serif", L"Sans serif bold", L"Serif", L"Monospace"})
+                SendMessageW(list, CB_ADDSTRING, 0, LPARAM(face));
+            SendMessageW(list, CB_SETCURSEL, int(spec.face) - int(adding), 0);
+        }
+        wchar_t value[32]{};
+        swprintf(value, 32, L"%.7g", spec.points);
+        SendDlgItemMessageW(h, UI_POINTS, EM_SETLIMITTEXT, 10, 0);
+        SetDlgItemTextW(h, UI_POINTS, value);
+        return TRUE;
+    }
+    auto data = dataFor<StyleDialog>(h);
+    if (!data)
+        return FALSE;
+    auto& spec = data->spec;
+    if (msg == WM_DRAWITEM && w == UI_SWATCH) {
+        auto& d = *reinterpret_cast<DRAWITEMSTRUCT*>(l);
+        fill(d.hDC, d.rcItem, spec.color);
+        outline(d.hDC, d.rcItem, GetSysColor(COLOR_GRAYTEXT));
+        return TRUE;
+    }
+    if (msg == WM_CLOSE || (msg == WM_COMMAND && LOWORD(w) == IDCANCEL)) {
+        EndDialog(h, IDCANCEL);
+        return TRUE;
+    }
+    if (msg != WM_COMMAND)
+        return FALSE;
+    if (LOWORD(w) == UI_COLOR) {
+        COLORREF choices[16]{RGB(0, 0, 0),      RGB(255, 255, 255), RGB(38, 56, 76),   RGB(0, 96, 200),
+                             RGB(0, 130, 110),  RGB(196, 45, 45),   RGB(136, 63, 190), RGB(251, 127, 27),
+                             RGB(255, 224, 40), RGB(255, 152, 202), RGB(78, 220, 162), RGB(58, 178, 240)};
+        CHOOSECOLORW color{sizeof(color)};
+        color.hwndOwner = h;
+        color.rgbResult = spec.color;
+        color.lpCustColors = choices;
+        color.Flags = CC_FULLOPEN | CC_RGBINIT;
+        if (ChooseColorW(&color)) {
+            spec.color = color.rgbResult;
+            InvalidateRect(GetDlgItem(h, UI_SWATCH), nullptr, TRUE);
+        }
+        return TRUE;
+    }
+    if (LOWORD(w) == IDOK) {
+        if (!data->marker) {
+            auto s = controlText(GetDlgItem(h, UI_POINTS));
+            std::replace(s.begin(), s.end(), L',', L'.');
+            wchar_t* end{};
+            float points = wcstof(s.c_str(), &end);
+            if (!end || *end || !std::isfinite(points) || points < (data->pen ? .25f : 1.f) ||
+                points > (data->pen ? 48.f : 1000.f)) {
+                alert(h, data->pen ? L"Enter a pen width from 0.25 to 48 points."
+                                   : L"Enter a size from 1 to 1000 points.");
+                SetFocus(GetDlgItem(h, UI_POINTS));
+                return TRUE;
+            }
+            spec.points = points;
+        }
+        if (!data->pen) {
+            spec.text = controlText(GetDlgItem(h, UI_VALUE));
+            if (spec.text.find_first_not_of(L" \t\r\n") == spec.text.npos) {
+                alert(h, L"Enter some text. To remove the selected object, choose Remove in the editor.");
+                SetFocus(GetDlgItem(h, UI_VALUE));
+                return TRUE;
+            }
+            auto index = SendDlgItemMessageW(h, UI_FONT, CB_GETCURSEL, 0, 0);
+            if (index == CB_ERR)
+                return TRUE;
+            spec.face = Typeface(int(index) + int(spec.originalFont.empty()));
+        }
+        EndDialog(h, IDOK);
+        return TRUE;
+    }
+    return FALSE;
+}
+INT_PTR CALLBACK decisionProc(HWND h, UINT msg, WPARAM w, LPARAM l) {
+    if (msg == WM_INITDIALOG) {
+        if (l) {
+            SetDlgItemTextW(h, UI_LABEL, reinterpret_cast<const wchar_t*>(l));
+            SetFocus(GetDlgItem(h, IDCANCEL));
+            return FALSE;
+        }
+        return TRUE;
+    }
+    if (msg == WM_CLOSE ||
+        (msg == WM_COMMAND && (LOWORD(w) == IDYES || LOWORD(w) == IDNO || LOWORD(w) == IDCANCEL))) {
+        EndDialog(h, msg == WM_CLOSE ? IDCANCEL : LOWORD(w));
+        return TRUE;
+    }
+    return FALSE;
+}
 INT_PTR CALLBACK passwordProc(HWND h, UINT msg, WPARAM w, LPARAM l) {
     if (msg == WM_INITDIALOG) {
         SetWindowLongPtrW(h, DWLP_USER, l);
@@ -285,6 +403,7 @@ INT_PTR CALLBACK simpleProc(HWND h, UINT msg, WPARAM w, LPARAM l) {
                      d.size.h / 72, d.size.w, d.size.h);
         set(UI_DIMENSIONS, size);
         std::wstring permission = d.info.canCopy ? L"Copy allowed. " : L"Copy restricted. ";
+        permission += d.info.canEdit ? L"Editing allowed. " : L"Editing restricted. ";
         permission += !d.info.canPrint       ? L"Printing restricted."
                       : d.info.lowResolution ? L"Low-resolution printing only."
                                              : L"Printing allowed.";
@@ -330,6 +449,25 @@ INT_PTR CALLBACK themedProc(HWND h, UINT msg, WPARAM w, LPARAM l) {
         context->refresh(h);
         break;
     case WM_DRAWITEM:
+        if (w == UI_FONT) {
+            auto& item = *reinterpret_cast<DRAWITEMSTRUCT*>(l);
+            bool selected = (item.itemState & ODS_SELECTED) && !(item.itemState & ODS_COMBOBOXEDIT);
+            auto r = item.rcItem;
+            fill(item.hDC, r, selected ? colors.accent : colors.field);
+            auto count = SendMessageW(item.hwndItem, CB_GETLBTEXTLEN, item.itemID, 0);
+            wchar_t title[300]{};
+            if (count > 0 && count < 300) {
+                SendMessageW(item.hwndItem, CB_GETLBTEXT, item.itemID, LPARAM(title));
+                int margin = MulDiv(4, GetDpiForWindow(h), 96);
+                InflateRect(&r, -margin, 0);
+                auto font = HFONT(SendMessageW(item.hwndItem, WM_GETFONT, 0, 0));
+                drawLabel(item.hDC, font, selected ? colors.onAccent : colors.text, r, title,
+                          DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS);
+            }
+            if (item.itemState & ODS_FOCUS)
+                DrawFocusRect(item.hDC, &item.rcItem);
+            return TRUE;
+        }
         if (w == UI_DIALOG_ICON) {
             auto& item = *reinterpret_cast<DRAWITEMSTRUCT*>(l);
             auto r = item.rcItem;
@@ -358,13 +496,14 @@ INT_PTR CALLBACK themedProc(HWND h, UINT msg, WPARAM w, LPARAM l) {
     case WM_CTLCOLORDLG:
     case WM_CTLCOLORSTATIC:
     case WM_CTLCOLORBTN:
+    case WM_CTLCOLORLISTBOX:
     case WM_CTLCOLOREDIT: {
         if (!colors.dark)
             break;
         // Read-only edit controls also request WM_CTLCOLORSTATIC.
         wchar_t type[32]{};
         GetClassNameW(HWND(l), type, 32);
-        bool edit = !lstrcmpiW(type, WC_EDITW);
+        bool edit = !lstrcmpiW(type, WC_EDITW) || !lstrcmpiW(type, WC_COMBOBOXW) || msg == WM_CTLCOLORLISTBOX;
         return INT_PTR(colors.paint(HDC(w), colors.text, edit ? colors.field : colors.chrome));
     }
     }
@@ -429,6 +568,29 @@ void showInfo(HWND owner, const FileDetails& info) {
 }
 void simpleDialog(HWND owner, int id) {
     dialog(owner, id, simpleProc, 0);
+}
+bool editTextDialog(HWND owner, TextSpec& value) {
+    StyleDialog data{value};
+    if (dialog(owner, D_EDIT_TEXT, styleProc, LPARAM(&data)) != IDOK)
+        return false;
+    value = std::move(data.spec);
+    return true;
+}
+bool penDialog(HWND owner, COLORREF& color, float& width, bool marker) {
+    StyleDialog data{{L"", width, color}, true, marker};
+    if (dialog(owner, D_PEN, styleProc, LPARAM(&data)) != IDOK)
+        return false;
+    width = data.spec.points;
+    color = data.spec.color;
+    return true;
+}
+int savePrompt(HWND owner) {
+    return int(dialog(owner, D_UNSAVED, decisionProc, 0));
+}
+bool confirmPageRemoval(HWND owner, int page) {
+    auto prompt = L"Delete page " + std::to_wstring(page + 1) +
+                  L" from the edited copy?\nYou can undo this change until you close the PDF.";
+    return dialog(owner, D_DELETE_PAGE, decisionProc, LPARAM(prompt.c_str())) == IDYES;
 }
 HDC printDialog(HWND owner, const DocumentInfo& doc, int page, PrintPlan& plan) {
     if (!doc.canPrint)
