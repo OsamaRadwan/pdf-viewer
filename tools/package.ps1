@@ -82,10 +82,9 @@ try {
              'notices/README.txt','notices/GCC-COPYING.RUNTIME.txt','notices/GCC-COPYING3.txt',
              'tools/package.ps1','tools/icon.ps1','tools/test.ps1','tools/reference.ps1',
              'tests/fixtures.py','tests/verify.py','tests/metrics.py','tests/requirements.txt',
-             'docs/DEPENDENCIES.md','docs/VALIDATION.md','docs/reader.png','docs/reader-light.png',
-             'docs/editor.png','docs/editor-light.png','docs/PREVIEW_2.md')
-    foreach ($filter in 'src/*.cpp','src/*.h','tests/*.cpp','docs/results/*.csv',
-                         'docs/results/*.json','docs/results/*.log',
+             'docs/DEPENDENCIES.md','docs/VALIDATION.md','docs/editor.png','docs/editor-light.png',
+             'docs/results/corpus.json')
+    foreach ($filter in 'src/*.cpp','src/*.h','tests/*.cpp',
                          'docs/results/preview3/*.csv','docs/results/preview3/*.json',
                          'docs/results/preview3/*.log') {
         $dev += @(Get-ChildItem -File -Path $filter | ForEach-Object { $_.FullName.Substring($root.Length+1) })

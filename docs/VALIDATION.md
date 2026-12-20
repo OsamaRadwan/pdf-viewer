@@ -4,7 +4,7 @@
 
 Preview 3 passed the automated editor, reader, print-to-file and performance checks on the development PC. The suite opened and rendered the first and last pages of all **24 valid PDFs** and confirmed the original SHA-256 values for **all 32 files** after editing and printing. Tests used generated documents only.
 
-[Editing in dark mode](editor.png) · [Editing in light mode](editor-light.png) · [Current test records](results/preview3/) · [Preview 2 report](PREVIEW_2.md)
+[Editing in dark mode](editor.png) · [Editing in light mode](editor-light.png) · [Test records](results/preview3/)
 
 ## Editing and saving
 
