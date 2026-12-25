@@ -13,7 +13,7 @@ class PageEditor {
     const Revision& changes;
     std::array<std::map<wchar_t, std::vector<uint32_t>>, 4> charcodes;
     std::array<FPDF_FONT, 4> fonts{};
-    FPDF_FONT windowsFont(Typeface face);
+    FPDF_FONT systemFont(Typeface face);
     void setText(FPDF_PAGE page, const Edit& edit);
 
   public:

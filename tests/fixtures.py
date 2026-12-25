@@ -22,8 +22,9 @@ args = parser.parse_args()
 root = args.out.resolve()
 root.mkdir(exist_ok=True, parents=True)
 files = []
-fonts = Path(os.environ["WINDIR"]) / "Fonts"
-pdfmetrics.registerFont(TTFont("Embedded", str(fonts / "arial.ttf")))
+test_font = (Path(os.environ["WINDIR"]) / "Fonts" / "arial.ttf" if sys.platform == "win32"
+             else Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"))
+pdfmetrics.registerFont(TTFont("Embedded", str(test_font)))
 ink, teal, pale = "#172E42", "#007567", "#E8F5F0"
 def col(c, value):
     c.setFillColor(colors.HexColor(value))
@@ -37,7 +38,10 @@ def new(name, size=(612,792)):
 def record(name, group, pages, expected):
     path = root / name
     with path.open("rb") as fp:
-        digest = hashlib.file_digest(fp, "sha256").hexdigest()
+        sha = hashlib.sha256()
+        for block in iter(lambda: fp.read(1024 * 1024), b""):
+            sha.update(block)
+        digest = sha.hexdigest()
     files.append(dict(name=name, group=group, pages=pages, bytes=path.stat().st_size, sha256=digest, expected=expected))
     print(name, path.stat().st_size, flush=True)
 
@@ -135,12 +139,12 @@ def remap(w):
         obj = DecodedStreamObject(); obj.set_data(data)
         font[N("/ToUnicode")] = w._add_object(obj)
 rewrite("m01-arabic.pdf",remap)
-record("m01-arabic.pdf","mixed",1,"Embedded Arial, City guide and Arabic مرحبا. Compare copy with engine order.")
+record("m01-arabic.pdf","mixed",1,f"Embedded {test_font.stem if sys.platform != 'win32' else 'Arial'}, City guide and Arabic مرحبا. Compare copy with engine order.")
 
 def scan(width,height,page):
     img = Image.new("L",(width,height),248)
     pen = ImageDraw.Draw(img)
-    font = ImageFont.truetype(str(fonts/"arial.ttf"),width//22)
+    font = ImageFont.truetype(str(test_font),width//22)
     pen.text((width//10,height//9),f"Scanned sheet   {page:02}",fill=29,font=font)
     pen.line((width//10,height//5,width*9//10,height//5),fill=60,width=3)
     for j in range(18):

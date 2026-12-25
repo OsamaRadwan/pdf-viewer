@@ -1,6 +1,12 @@
 #include "core.h"
+#ifdef _WIN32
 #include <windows.h>
 #include <winhttp.h>
+#else
+#include <climits>
+#include <stdexcept>
+#include <QUrl>
+#endif
 #include <limits>
 #include <cwctype>
 
@@ -329,9 +335,15 @@ std::optional<std::vector<Range>> parseRanges(std::wstring_view value, int pages
 bool validWebAddress(std::wstring_view value) {
     if (value.empty() || value.size() > 2048)
         return false;
+#ifdef _WIN32
     if (!((value.size() >= 7 && !_wcsnicmp(value.data(), L"http://", 7)) ||
           (value.size() >= 8 && !_wcsnicmp(value.data(), L"https://", 8))))
         return false;
+#else
+    auto text = QString::fromWCharArray(value.data(), value.size());
+    if (!text.startsWith("http://", Qt::CaseInsensitive) && !text.startsWith("https://", Qt::CaseInsensitive))
+        return false;
+#endif
     for (size_t i = 0; i < value.size(); ++i) {
         wchar_t c = value[i];
         if (c <= 32 || c == 127 || std::iswspace(c) ||
@@ -340,17 +352,27 @@ bool validWebAddress(std::wstring_view value) {
         if (c == '%' && (i + 2 >= value.size() || !iswxdigit(value[i + 1]) || !iswxdigit(value[i + 2])))
             return false;
     }
+#ifdef _WIN32
     URL_COMPONENTS parts{sizeof(parts)};
     parts.dwHostNameLength = parts.dwUserNameLength = parts.dwPasswordLength = DWORD(-1);
     if (!WinHttpCrackUrl(value.data(), DWORD(value.size()), 0, &parts) ||
         (parts.nScheme != INTERNET_SCHEME_HTTP && parts.nScheme != INTERNET_SCHEME_HTTPS) ||
         !parts.dwHostNameLength || parts.dwUserNameLength || parts.dwPasswordLength || !parts.nPort)
         return false;
+#else
+    QUrl url(text, QUrl::StrictMode);
+    if (!url.isValid() || url.host().isEmpty() || !url.userInfo().isEmpty() || url.port(80) <= 0)
+        return false;
+#endif
     auto authority = value.substr(value.find(L"//") + 2);
     authority = authority.substr(0, authority.find_first_of(L"/?#"));
     return authority.find_first_of(L"@%") == authority.npos && !authority.ends_with(L':');
 }
 std::wstring nameOf(std::wstring_view path) {
+#ifdef _WIN32
     return std::wstring(path.substr(path.find_last_of(L"\\/") + 1));
+#else
+    return std::wstring(path.substr(path.find_last_of(L'/') + 1));
+#endif
 }
 } // namespace pdf

@@ -1,7 +1,12 @@
+#ifdef _WIN32
 #include "worker.h"
 #include <winioctl.h>
 #include <psapi.h>
 #include <winspool.h>
+#else
+#include "engine.h"
+#include <sys/resource.h>
+#endif
 #include <filesystem>
 #include <fstream>
 #include <cstdio>
@@ -21,7 +26,7 @@ namespace {
             throw std::runtime_error(#__VA_ARGS__ " at line " + std::to_string(__LINE__));                   \
     } while (false)
 std::wstring fixture(const wchar_t* name) {
-    return fullPath(std::wstring(L".build\\fixtures\\") + name);
+    return fullPath(std::wstring(L".build/fixtures/") + name);
 }
 fs::path scratch;
 template <class F> void rejects(F tryIt, std::wstring_view part = L"") {
@@ -42,11 +47,13 @@ std::string read(const fs::path& file) {
         throw std::runtime_error("test file missing");
     return {std::istreambuf_iterator<char>(input), {}};
 }
+#ifdef _WIN32
 void write(const fs::path& file, const std::string& contents) {
     std::ofstream out(file, std::ios::binary);
     out.write(contents.data(), contents.size());
     REQUIRE(bool(out));
 }
+#endif
 void validation() {
     REQUIRE(pageNumber(L" 0005 ", 10) == 5);
     for (auto v : {L"-5", L"1.0", L"x", L"", L"0", L"20", L"99999999999999"})
@@ -66,6 +73,7 @@ void validation() {
                    L"https://example.org/%xz", L"http://example.org:\n80", L"https://\u202eexample.org",
                    L"http:///test", L"shell:open", L"data:text/plain,test"})
         REQUIRE(!validWebAddress(v));
+#ifdef _WIN32
     auto fit = printLayout({612, 792}, {2400, 3150, 75, 75, 300, 300}, false, false);
     REQUIRE(fit.target == Region{0, 22, 2400, 3106});
     auto actual = printLayout({612, 792}, {2400, 3150, 75, 75, 300, 300}, true, false);
@@ -74,6 +82,9 @@ void validation() {
     REQUIRE(low.width == 1275 && low.height == 1650);
     puts("PASS page, zoom, normalized ranges, validated URI schemes, fit, actual and restricted print "
          "dimensions");
+#else
+    puts("PASS page, zoom, normalized ranges and validated URI schemes");
+#endif
 }
 void geometry() {
     for (int dpi : {96, 144, 192, 288}) {
@@ -129,6 +140,7 @@ void geometry() {
     REQUIRE(!now.accepts({99, 8, 21}, false, false));
     REQUIRE(!now.accepts({101, 7, 21}, true, false));
     REQUIRE(!now.accepts({101, 8, 20}, false, true));
+#ifdef _WIN32
     Pending queue;
     for (int i = 0; i < 20; ++i) {
         Job j{Kind::Outline};
@@ -148,6 +160,9 @@ void geometry() {
     REQUIRE(queue.size() == 1 && queue.pop().page == 19);
     puts("PASS mixed geometry, pointer anchor, crop-independent rotations, giant tile clip, 50 jumps, "
          "generations, coalescing and queue cap");
+#else
+    puts("PASS mixed geometry, anchor, rotations, tile clipping, history and generations");
+#endif
 }
 void caches() {
     Tile t{1, 0, 512, 512, 0, {0, 0, 512, 512}};
@@ -175,6 +190,7 @@ void caches() {
     REQUIRE(rasterFlight.current() == 0);
     puts("PASS LRU order, byte accounting, invalid surfaces and aggregate 16 MiB in-flight rejection");
 }
+#ifdef _WIN32
 void preferences() {
     auto path = scratch / L"settings.dat";
     Preferences prefs(path);
@@ -334,6 +350,7 @@ void bitmap(const std::wstring& path, const Raster& picture) {
     stream.write(reinterpret_cast<const char*>(picture.pixels.get()), picture.tile.bytes());
     REQUIRE(bool(stream));
 }
+#endif
 void corpus() {
     struct File {
         const wchar_t* name;
@@ -368,8 +385,10 @@ void corpus() {
             for (size_t n = 0; n < t.bytes() / 4; ++n)
                 dark += (image->pixels[n] & 0xffffff) < 0xe0e0e0;
             REQUIRE(dark > 500);
+#ifdef _WIN32
             if (page == 0 && (i == 0 || (i >= 10 && i <= 15)))
                 bitmap(L".build\\render-" + std::to_wstring(i) + L".bmp", *image);
+#endif
             auto clipped = t;
             clipped.clip = {57, 28, 196, 161};
             auto band = doc.render(clipped);
@@ -412,7 +431,7 @@ void corpus() {
             rejects([&] { doc.render({1, 0, 100, 100, 0, {0, 0, 100, 100}, Purpose::Print}); },
                     L"restricted");
             auto dest = scratch / L"encrypted-copy.pdf";
-            copyPdf(*doc.info().source, dest, false);
+            copyPdf(*doc.info().source, dest.wstring(), false);
             REQUIRE(read(dest) == read(fixture(file.name)));
         }
         if (i == 17) {
@@ -483,8 +502,8 @@ void largeText() {
 void largeStableReader() {
     auto testPath = scratch / L"large.pdf";
     auto renamed = scratch / L"original-scan.pdf";
-    REQUIRE(CreateHardLinkW(testPath.c_str(), fixture(L"s02-scan.pdf").c_str(), nullptr));
-    Document scan(testPath);
+    fs::create_hard_link(fixture(L"s02-scan.pdf"), testPath);
+    Document scan(testPath.wstring());
     fs::rename(testPath, renamed);
     fs::copy_file(fixture(L"o01.pdf"), testPath);
     REQUIRE(scan.info().pages == 31);
@@ -496,14 +515,21 @@ void largeStableReader() {
         REQUIRE(raster && scan.text(i, false)->value.empty());
         REQUIRE((raster->pixels[0] & 0xffffff) == 0xf8f8f8);
     }
-    REQUIRE(Document(testPath).info().pages == 1);
+    REQUIRE(Document(testPath.wstring()).info().pages == 1);
+#ifdef _WIN32
     PROCESS_MEMORY_COUNTERS_EX m{};
     REQUIRE(
         GetProcessMemoryInfo(GetCurrentProcess(), reinterpret_cast<PROCESS_MEMORY_COUNTERS*>(&m), sizeof(m)));
     REQUIRE(m.PeakPagefileUsage < 384 * MiB);
     printf("PASS 31 scan pages after path replacement, test process private peak %.2f MiB\n",
            m.PeakPagefileUsage / double(MiB));
+#else
+    struct rusage usage{};
+    REQUIRE(getrusage(RUSAGE_SELF, &usage) == 0);
+    printf("PASS 31 scan pages after path replacement, peak RSS %.2f MiB\n", usage.ru_maxrss / 1024.);
+#endif
 }
+#ifdef _WIN32
 // Opt-in driver inspection. No printer DC capable of receiving a page is
 // needed. Consult locally installed driver settings without modifying them.
 void printerCapabilities() {
@@ -686,3 +712,17 @@ int wmain(int argc, wchar_t** argv) {
     }
     return result;
 }
+#else
+} // namespace
+void readerChecks(const fs::path& temporary) {
+    scratch = temporary;
+    validation();
+    geometry();
+    caches();
+    negatives();
+    corpus();
+    largeStableReader();
+    largeText();
+    REQUIRE(textBytes.current() == 0 && rasterFlight.current() == 0);
+}
+#endif

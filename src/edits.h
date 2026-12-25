@@ -1,8 +1,20 @@
 #pragma once
 #include "core.h"
+#ifdef _WIN32
 #include <windows.h>
+#endif
 
 namespace pdf {
+#ifdef _WIN32
+using EditColor = COLORREF;
+#else
+// The shared edit model stores red in the low byte on both platforms.
+using EditColor = uint32_t;
+constexpr EditColor RGB(unsigned r, unsigned g, unsigned b) { return r | (g << 8) | (b << 16); }
+constexpr unsigned GetRValue(EditColor color) { return color & 255; }
+constexpr unsigned GetGValue(EditColor color) { return (color >> 8) & 255; }
+constexpr unsigned GetBValue(EditColor color) { return (color >> 16) & 255; }
+#endif
 // Page coordinates are fractions of the cropped, intrinsically rotated page.
 // The window's temporary view rotation is separate from a saved page rotation.
 enum class EditKind { Text, Move, Remove, Highlight, Ink, Rotate, DeletePage };
@@ -16,7 +28,7 @@ struct Element {
 struct TextSpec {
     std::wstring text;
     float points = 14;
-    COLORREF color = RGB(0, 0, 0);
+    EditColor color = RGB(0, 0, 0);
     Typeface face = Typeface::Sans;
     std::wstring originalFont;
 };
@@ -29,7 +41,7 @@ struct Edit {
     int viewRotation{};
     TextSpec label;
     std::vector<Point> stroke;
-    COLORREF color = RGB(0, 96, 200);
+    EditColor color = RGB(0, 96, 200);
     float thickness = 2;
 };
 // Only the small, immutable operations are shared with the engine thread.

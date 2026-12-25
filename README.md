@@ -1,20 +1,41 @@
-# PDF Viewer for Windows
+# PDF Viewer for Windows and Linux
 
-**1.0.0-preview.3 · Windows 11 x64 · English interface**
+**1.0.0-preview.3 · Windows 11 x64 and Linux x86-64 · English interface**
 
-**[Download the portable ZIP](https://github.com/OsamaRadwan/pdf-viewer/releases/download/v1.0.0-preview.3/PDFViewer-1.0.0-preview.3-win-x64.zip)** · [Download page](https://osamaradwan.github.io/pdf-viewer/) · [Release notes and source](https://github.com/OsamaRadwan/pdf-viewer/releases/tag/v1.0.0-preview.3) · [SHA-256 checksums](https://github.com/OsamaRadwan/pdf-viewer/releases/download/v1.0.0-preview.3/SHA256SUMS.txt)
+**[Download page](https://osamaradwan.github.io/pdf-viewer/)** · [Release notes](https://github.com/OsamaRadwan/pdf-viewer/releases/tag/v1.0.0-preview.3) · [Source ZIP](https://github.com/OsamaRadwan/pdf-viewer/releases/download/v1.0.0-preview.3/PDFViewer-1.0.0-preview.3-source.zip) · [SHA-256 checksums](https://github.com/OsamaRadwan/pdf-viewer/releases/download/v1.0.0-preview.3/SHA256SUMS.txt)
 
-A portable PDF viewer and editor built with C++20, Win32 and PDFium. It opens one document per process. Reading and editing work offline, with no account, tray application, automatic updater or document index.
+| Platform | Download | How to start |
+|---|---|---|
+| Windows 11 x64 | [Portable ZIP · 4.20 MiB](https://github.com/OsamaRadwan/pdf-viewer/releases/download/v1.0.0-preview.3/PDFViewer-1.0.0-preview.3-win-x64.zip) | Extract the ZIP and run `PDFViewer.exe`. |
+| Ubuntu and Debian x86-64 | [Installer · 3.06 MiB](https://github.com/OsamaRadwan/pdf-viewer/releases/download/v1.0.0-preview.3/PDFViewer-1.0.0-preview.3-linux-x86_64.deb) | Install the DEB with APT, then open **PDF Viewer**. |
+| Linux x86-64 | [Portable TAR.GZ · 3.96 MiB](https://github.com/OsamaRadwan/pdf-viewer/releases/download/v1.0.0-preview.3/PDFViewer-1.0.0-preview.3-linux-x86_64.tar.gz) | Install the [desktop dependencies](linux/README.md#run-from-the-archive), extract the folder and run `./pdf-viewer`. |
 
-![Editing a field guide in dark mode with a selected title, yellow highlight and blue pen stroke](docs/editor.png)
+The Windows and Linux apps share a C++20 document engine built on PDFium. Each process opens one document. Reading and editing work offline, with no account, tray application, automatic updater or document index.
+
+## Linux preview
+
+The [Linux guide](linux/README.md) covers installation, desktop theme settings and building the native Qt 6 app. The [Linux source archive](https://github.com/OsamaRadwan/pdf-viewer/releases/download/v1.0.0-preview.3/PDFViewer-1.0.0-preview.3-linux-source.tar.gz) includes the shared PDF engine, Linux app, tests and packaging scripts.
+
+On Ubuntu or Debian, open a terminal in the folder containing the installer and run
+
+```sh
+sudo apt install ./PDFViewer-1.0.0-preview.3-linux-x86_64.deb
+pdf-viewer
+```
+
+The Linux app supports search, thumbnails, bookmarks, text and image edits, highlights, drawing, page rotation and deletion, and printing. It follows the desktop appearance by default. See the [Linux validation report](docs/LINUX-VALIDATION.md) for test coverage.
+
+![Linux editor in dark mode with a selected title, yellow highlight and blue pen stroke](docs/linux-editor.png)
 
 ## Follow the Windows app theme
+
+![Editing a field guide on Windows](docs/editor.png)
 
 The viewer picks up Light or Dark from **Settings → Personalization → Colors**. In Custom mode it follows the **default app mode**. The taskbar can use a different color. Changing the app mode updates open viewer windows and dialogs without closing the document or losing the search result. Windows contrast themes take priority. There is no separate theme preference or background polling.
 
 Pages, thumbnails and printouts retain the document colors. Windows controls system file pickers, print dialogs and printer properties, which may look different. [View the editor in light mode](docs/editor-light.png).
 
-## Start reading
+## Start reading on Windows
 
 Extract the entire `PDFViewer-1.0.0-preview.3-win-x64.zip` archive. Keep `pdfium.dll` beside `PDFViewer.exe` and run the executable. Press **Ctrl+O**, drop one PDF into the window, or use Windows **Open with**. The viewer also accepts a single quoted path.
 
@@ -28,14 +49,14 @@ Read the [quick guide](GUIDE.txt) for shortcuts, settings, print behavior and li
 
 ## Edit an existing PDF
 
-Open a trusted file and choose **Edit** or press **Ctrl+E**. The editing toolbar appears above the page. Choose **Done** to return to reading with your draft still open.
+Open a trusted file and press **Ctrl+E**. The editing toolbar appears above the page. Choose **Done** to return to reading with your draft still open.
 
 | To do this | Use these controls |
 |---|---|
 | Change existing text | Double-click a text object or select it and press **Enter**. Choose the font, size and color, then apply the change. |
 | Add text | Choose **Add text** and click the start of the line, including on a scan. |
 | Move or remove text and images | Use **Select** to drag the object or press **Delete**. **F6** and **Shift+F6** cycle through objects. Arrow keys move the selection by 1 point, or 10 with Shift. |
-| Mark up a page | Drag **Highlight** over an area or use **Draw** for freehand lines. **Style** changes the tool color and pen width. |
+| Mark up a page | Drag **Highlight** over an area or use **Draw** for freehand lines. Adjust color and pen width with **Style** on Windows or the toolbar controls on Linux. |
 | Rotate or delete a page | Choose **Rotate page** or **Delete page**. **Ctrl+R** rotates the view only. |
 | Undo or redo | Press **Ctrl+Z** or **Ctrl+Y**. Each pen stroke is a separate change. |
 | Save the draft | Press **Ctrl+S**, choose another filename, and review the copy. **Save Copy** also includes edits. Printing uses the open draft. |
@@ -46,9 +67,9 @@ An asterisk marks unsaved changes. The editor checks the new file before moving 
 
 Signed and protected documents stay read-only. **Removing objects or pages is not secure redaction.** Review links and bookmarks after deleting a page.
 
-## Build from the source ZIP
+## Build on Windows
 
-For a byte-for-byte rebuild of Preview 3, start from the [published source ZIP](https://github.com/OsamaRadwan/pdf-viewer/releases/download/v1.0.0-preview.3/PDFViewer-1.0.0-preview.3-source.zip) or [release tag](https://github.com/OsamaRadwan/pdf-viewer/tree/v1.0.0-preview.3). The main branch also contains the download website and newer documentation.
+The [source ZIP](https://github.com/OsamaRadwan/pdf-viewer/releases/download/v1.0.0-preview.3/PDFViewer-1.0.0-preview.3-source.zip) and [release tag](https://github.com/OsamaRadwan/pdf-viewer/tree/v1.0.0-preview.3) include both platforms. The Windows download is unchanged from the original Preview 3 build. To reproduce that exact Windows ZIP, use the [Windows build sources at 46b19f6](https://github.com/OsamaRadwan/pdf-viewer/archive/46b19f68e4e65fe26c67e0e91232d6939af0621d.zip).
 
 Use a writable directory on Windows 11 x64, PowerShell, and the Windows `curl.exe` and `tar.exe` commands. The tested environment used PowerShell 7.7.0. In the extracted source folder run the following commands.
 
@@ -119,7 +140,7 @@ The optional [reference test](tools/reference.ps1) runs one timed launch per Win
 
 The engine thread owns all PDFium handles. The UI receives copied metadata and pixel buffers. A temporary I/O thread copies unmodified files or spools print bands. The engine thread writes and verifies edited PDFs. The viewer uses a 64 MiB page cache, an 8 MiB thumbnail cache, and separate 16 MiB allowances for text and in-flight raster buffers. PDFium and Windows can make other allocations.
 
-## Compatibility and privacy
+## Windows compatibility and privacy
 
 - Local and Windows-accessible files up to 2 GiB. Windows may contact a server for a network path. Only an explicit click on a validated HTTP or HTTPS link requests a browser.
 - No form input, signature verification, JavaScript, XFA, attachment launching, OCR or automatic recovery. Image-only pages remain viewable and printable when permitted.

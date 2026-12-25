@@ -83,8 +83,12 @@ try {
              'tools/package.ps1','tools/icon.ps1','tools/test.ps1','tools/reference.ps1',
              'tests/fixtures.py','tests/verify.py','tests/metrics.py','tests/requirements.txt',
              'docs/DEPENDENCIES.md','docs/VALIDATION.md','docs/editor.png','docs/editor-light.png',
-             'docs/results/corpus.json')
+             'docs/LINUX-VALIDATION.md','docs/linux-reading.png','docs/linux-editor.png',
+             'docs/results/corpus.json','linux/CMakeLists.txt','linux/NOTICE.txt','linux/README.md',
+             'linux/assets.qrc','linux/pdf-viewer.png','linux/pdf-viewer.desktop',
+             'linux/test.sh','linux/package.sh','linux/tests/requirements.txt','linux/tests/verify.py')
     foreach ($filter in 'src/*.cpp','src/*.h','tests/*.cpp',
+                         'linux/*.cpp','linux/*.h','linux/tests/*.cpp',
                          'docs/results/preview3/*.csv','docs/results/preview3/*.json',
                          'docs/results/preview3/*.log') {
         $dev += @(Get-ChildItem -File -Path $filter | ForEach-Object { $_.FullName.Substring($root.Length+1) })

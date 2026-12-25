@@ -13,7 +13,7 @@ namespace {
             throw std::runtime_error(#__VA_ARGS__ " at editor_tests.cpp:" + std::to_string(__LINE__));       \
     } while (false)
 std::wstring sample(const wchar_t* name) {
-    return fullPath(std::wstring(L".build\\fixtures\\") + name);
+    return fullPath(std::wstring(L".build/fixtures/") + name);
 }
 std::string data(const fs::path& path) {
     std::ifstream file(path, std::ios::binary);
@@ -85,7 +85,7 @@ void textAndInk() {
     auto newBox = locate(*final, 0, add.label.text).bounds;
     EXPECT(std::abs(newBox.left - added.bounds.left - .06) < .002);
     EXPECT(std::abs(newBox.top - added.bounds.top - .019) < .002);
-    auto output = fullPath(L".build\\edit-guide.pdf");
+    auto output = fullPath(L".build/edit-guide.pdf");
     final->saveEdited(output, true);
     Document reopened(output);
     EXPECT(contains(reopened, 0, spec.text) && contains(reopened, 0, add.label.text));
@@ -112,10 +112,10 @@ void pageChanges() {
     auto moved = scan.revised({op(move)});
     auto image = moved->elements(0).at(0);
     EXPECT(std::abs(image.bounds.left - .07) < .001 && std::abs(image.bounds.top - .04) < .001);
-    moved->saveEdited(fullPath(L".build\\edit-image.pdf"), true);
+    moved->saveEdited(fullPath(L".build/edit-image.pdf"), true);
     auto removed = moved->revised({op(move), op({EditKind::Remove, 0, image})});
     EXPECT(removed->elements(0).empty() && contains(*removed, 1, L"Observation 0002"));
-    removed->saveEdited(fullPath(L".build\\edit-remove.pdf"), true);
+    removed->saveEdited(fullPath(L".build/edit-remove.pdf"), true);
     auto pages = sample(L"m03-sizes.pdf");
     Document source(pages);
     auto size = source.size(2);
@@ -130,7 +130,7 @@ void pageChanges() {
         changes.push_back(op(note));
     }
     edited = edited->revised(changes);
-    auto result = fullPath(L".build\\edit-pages.pdf");
+    auto result = fullPath(L".build/edit-pages.pdf");
     edited->saveEdited(result, true);
     Document saved(result);
     for (int page = 0; page < 4; ++page) {
@@ -148,7 +148,7 @@ void unicode() {
     arabic.from = {.55, .865};
     arabic.label.text = L"مرحبا بالعالم";
     auto edited = base.revised({op(text), op(arabic)});
-    auto file = fullPath(L".build\\edit-unicode.pdf");
+    auto file = fullPath(L".build/edit-unicode.pdf");
     edited->saveEdited(file, true);
     Document saved(file);
     EXPECT(contains(saved, 0, text.label.text));
@@ -158,7 +158,7 @@ void unicode() {
     auto sameLine = base.revised({op(text), op(arabic)});
     EXPECT(contains(*sameLine, 0, arabic.label.text));
     puts("PASS Arabic next to Latin text");
-    auto repeated = fullPath(L".build\\edit-unicode-again.pdf");
+    auto repeated = fullPath(L".build/edit-unicode-again.pdf");
     edited->saveEdited(repeated, true);
     Document twice(repeated);
     EXPECT(contains(twice, 0, text.label.text) && contains(twice, 0, arabic.label.text));
@@ -168,8 +168,8 @@ void unicode() {
     replacement.label.text = L"أهلا وسهلا";
     auto changed = twice.revised({op(replacement)});
     EXPECT(contains(*changed, 0, replacement.label.text));
-    changed->saveEdited(fullPath(L".build\\edit-unicode-change.pdf"), true);
-    Document verified(fullPath(L".build\\edit-unicode-change.pdf"));
+    changed->saveEdited(fullPath(L".build/edit-unicode-change.pdf"), true);
+    Document verified(fullPath(L".build/edit-unicode-change.pdf"));
     EXPECT(contains(verified, 0, replacement.label.text));
     puts("PASS repeated Unicode save and changing a previously embedded subset");
 }
@@ -186,7 +186,7 @@ void preservation() {
         rewrite.label.face = Typeface::Serif;
         rewrite.label.points = 16;
         auto edited = source.revised({op(rewrite), op(note)});
-        auto path = fullPath(std::wstring(L".build\\edit-") + name);
+        auto path = fullPath(std::wstring(L".build/edit-") + name);
         edited->saveEdited(path, true);
         Document result(path);
         EXPECT(source.info().hasForms == result.info().hasForms);

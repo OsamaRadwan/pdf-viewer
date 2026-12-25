@@ -3,28 +3,53 @@
 const screenLink = document.querySelector("#screen");
 const enlarge = document.querySelector("#enlarge");
 const reader = document.querySelector("#reader");
-const themes = document.querySelector(".themes");
+const controls = document.querySelectorAll(".themes");
 const zoom = document.querySelector("#zoom");
 const fullSize = zoom.querySelector("a");
 const preview = zoom.querySelector("img");
-const copy = document.querySelector("#copy-hash");
-const digest = document.querySelector("#digest");
 const feedback = document.querySelector("#feedback");
+const screenshots = {
+  windows: {
+    dark: ["editor.png", "Windows editor in dark mode with a selected title, a highlight and a blue check mark."],
+    light: ["editor-light.png", "Windows editor in light mode with a selected title, a highlight and a blue check mark."]
+  },
+  linux: {
+    dark: ["linux-editor.png", "Linux editor in dark mode with a selected title, a yellow highlight and a pen stroke."],
+    light: ["linux-reading.png", "Linux reader in light mode with page thumbnails beside a field guide."]
+  }
+};
 
-function showTheme(mode) {
-  const source = mode === "light" ? "./editor-light.png" : "./editor.png";
-  reader.alt = "A field guide in " + mode + " mode with the edited title selected, highlighted text and a blue check mark.";
-  reader.src = source;
-  screenLink.href = enlarge.href = source;
-  themes.querySelectorAll("button").forEach(button => {
-    button.setAttribute("aria-pressed", String(button.dataset.mode === mode));
-  });
+const platform = navigator.userAgentData?.platform || navigator.platform || "";
+let os = /^linux/i.test(platform) && !/android|cros/i.test(navigator.userAgent) ? "linux" : "windows";
+let mode = "dark";
+
+function updatePreview() {
+  const [file, description] = screenshots[os][mode];
+  document.querySelector("#windows").classList.toggle("primary", os === "windows");
+  document.querySelector("#debian").classList.toggle("primary", os === "linux");
+  reader.alt = description;
+  reader.width = os === "linux" ? 1120 : 1084;
+  reader.height = os === "linux" ? 820 : 751;
+  reader.src = screenLink.href = enlarge.href = "./" + file;
+  for (const group of controls) {
+    for (const button of group.querySelectorAll("button")) {
+      const active = button.dataset.os === os || button.dataset.mode === mode;
+      button.setAttribute("aria-pressed", String(active));
+    }
+  }
 }
 
-themes.querySelectorAll("button").forEach(button => {
-  button.addEventListener("click", () => showTheme(button.dataset.mode));
-});
-themes.hidden = false;
+for (const group of controls) {
+  group.hidden = false;
+  for (const button of group.querySelectorAll("button")) {
+    button.addEventListener("click", () => {
+      os = button.dataset.os || os;
+      mode = button.dataset.mode || mode;
+      updatePreview();
+    });
+  }
+}
+updatePreview();
 
 if (typeof zoom.showModal === "function") {
   for (const link of [screenLink, enlarge]) {
@@ -34,8 +59,10 @@ if (typeof zoom.showModal === "function") {
       event.preventDefault();
       preview.src = fullSize.href = reader.src;
       preview.alt = reader.alt;
+      preview.width = reader.width;
+      preview.height = reader.height;
       zoom.querySelector("h2").textContent = "PDF Viewer · " +
-        themes.querySelector('[aria-pressed="true"]').textContent + " mode";
+        (os === "linux" ? "Linux" : "Windows") + " · " + mode + " mode";
       zoom.showModal();
     });
   }
@@ -49,19 +76,22 @@ if (typeof zoom.showModal === "function") {
 }
 
 if (navigator.clipboard?.writeText) {
-  copy.hidden = false;
-  copy.addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(digest.textContent);
-      feedback.textContent = "Checksum copied.";
-    } catch {
-      const range = document.createRange();
-      range.selectNodeContents(digest);
-      const selection = window.getSelection();
-      selection.removeAllRanges();
-      selection.addRange(range);
-      feedback.textContent = "Checksum selected. Use your device’s Copy command.";
-    }
-  });
-  copy.closest("details").addEventListener("toggle", () => { feedback.textContent = ""; });
+  for (const button of document.querySelectorAll(".hash button")) {
+    const digest = button.previousElementSibling;
+    button.hidden = false;
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(digest.textContent);
+        feedback.textContent = "Checksum copied.";
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(digest);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        feedback.textContent = "Checksum selected. Use your device’s Copy command.";
+      }
+    });
+  }
+  feedback.closest("details").addEventListener("toggle", () => { feedback.textContent = ""; });
 }

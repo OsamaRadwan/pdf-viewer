@@ -1,0 +1,15 @@
+PDF Viewer 1.0.0-preview.3 for Linux x86-64
+https://github.com/OsamaRadwan/pdf-viewer
+
+This package includes an unmodified libpdfium.so from the Linux x64
+PDFium binary distribution 161.0.8206.0, chromium/8206.
+https://github.com/bblanchon/pdfium-binaries/releases/tag/chromium/8206
+
+See PDFium/LICENSE and PDFium/licenses for the distribution, engine
+and component notices. PDFium/VERSION and PDFium/args.gn identify
+the build. This software is based in part on the work of the FreeType
+Team and the Independent JPEG Group.
+
+Qt 6, FreeType, Fontconfig, FriBidi, DejaVu fonts and the C++ and C
+runtime libraries are provided by the operating system. See your
+distribution's documentation for their notices and licenses.

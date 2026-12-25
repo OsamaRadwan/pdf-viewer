@@ -13,6 +13,10 @@
 #include <exception>
 #include <cwctype>
 #include <cassert>
+#ifndef _WIN32
+#include <cstring>
+#include <QString>
+#endif
 
 namespace pdf {
 using Clock = std::chrono::steady_clock;
@@ -25,8 +29,13 @@ Library::~Library() {
     FPDF_DestroyLibrary();
 }
 void Password::clear() noexcept {
+#ifdef _WIN32
     SecureZeroMemory(wide.data(), sizeof(wide));
     SecureZeroMemory(utf8.data(), sizeof(utf8));
+#else
+    explicit_bzero(wide.data(), sizeof(wide));
+    explicit_bzero(utf8.data(), sizeof(utf8));
+#endif
 }
 namespace {
 constexpr int extent = 1'000'000;
@@ -68,9 +77,17 @@ template <class Getter> std::wstring readWide(Getter get, unsigned maxBytes) {
     unsigned long n = get(nullptr, 0);
     if (n < 2 || n > maxBytes || (n & 1))
         return {};
+#ifdef _WIN32
     std::wstring s(n / 2, 0);
     if (get(s.data(), n) != n)
         return {};
+#else
+    // PDFium always returns UTF-16. Linux wchar_t stores a full scalar.
+    std::u16string raw(n / 2, 0);
+    if (get(raw.data(), n) != n)
+        return {};
+    auto s = QString::fromStdU16String(raw).toStdWString();
+#endif
     while (!s.empty() && !s.back())
         s.pop_back();
     for (auto& c : s)
@@ -85,12 +102,19 @@ std::wstring webLink(FPDF_DOCUMENT doc, FPDF_ACTION action) {
     std::string bytes(n, 0);
     if (FPDFAction_GetURIPath(doc, action, bytes.data(), n) != n || bytes.find('\0') != n - 1)
         return {};
+#ifdef _WIN32
     std::wstring value(n, 0);
     int length =
         MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, bytes.data(), int(n - 1), value.data(), int(n));
     if (!length)
         return {};
     value.resize(length);
+#else
+    auto decoded = QString::fromUtf8(bytes.data(), n - 1);
+    if (decoded.contains(QChar::ReplacementCharacter))
+        return {};
+    auto value = decoded.toStdWString();
+#endif
     return validWebAddress(value) ? value : std::wstring{};
 }
 [[noreturn]] void textLimit() {
@@ -249,9 +273,22 @@ Document::Document(std::shared_ptr<const Source> source, Password* password)
     p.access.m_FileLen = static_cast<unsigned long>(source->size());
     p.access.m_GetBlock = Impl::readBlock;
     p.access.m_Param = &p;
+#ifdef _WIN32
     if (password && !WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, password->wide.data(), -1,
                                          password->utf8.data(), int(password->utf8.size()), nullptr, nullptr))
         fail(L"Could not read the password.");
+#else
+    if (password) {
+        auto length = std::find(password->wide.begin(), password->wide.end(), L'\0') - password->wide.begin();
+        auto encoded = QString::fromWCharArray(password->wide.data(), length).toUtf8();
+        bool valid = size_t(encoded.size()) < password->utf8.size();
+        if (valid)
+            std::memcpy(password->utf8.data(), encoded.constData(), encoded.size() + 1);
+        explicit_bzero(encoded.data(), encoded.size());
+        if (!valid)
+            fail(L"Could not read the password.");
+    }
+#endif
     p.doc = FPDF_LoadCustomDocument(&p.access, password ? password->utf8.data() : nullptr);
     if (password)
         password->clear();
@@ -262,7 +299,11 @@ Document::Document(std::shared_ptr<const Source> source, Password* password)
         case FPDF_ERR_SECURITY:
             fail(L"This PDF uses an unsupported security method.");
         case FPDF_ERR_FILE:
+#ifdef _WIN32
             fail(L"Windows could not read the file.");
+#else
+            fail(L"Could not read the file.");
+#endif
         case FPDF_ERR_FORMAT:
             fail(L"This file is not a readable PDF. It may be incomplete or damaged.");
         default:
@@ -544,7 +585,7 @@ std::unique_ptr<PageText> Document::readText(int page, bool geometry, bool searc
             if (search)
                 result->indices.push_back(i);
         };
-        if (u > 0xffff) {
+        if (sizeof(wchar_t) == 2 && u > 0xffff) {
             u -= 0x10000;
             append(wchar_t(0xd800 + (u >> 10)));
             append(wchar_t(0xdc00 + (u & 1023)));
@@ -588,10 +629,29 @@ std::unique_ptr<Match> Document::find(const FindRequest& req, const Cancel& stop
         return {};
     check(stop);
     // An ordinal search uses the engine's Unicode order and literal whitespace.
+#ifdef _WIN32
     int at = FindStringOrdinal(req.backwards ? FIND_FROMEND : FIND_FROMSTART, data->value.data() + lo,
                                hi - lo, req.query.data(), int(req.query.size()), !req.exactCase);
     if (at < 0)
         return {};
+#else
+    std::wstring_view span(data->value.data() + lo, hi - lo), needle(req.query);
+    std::wstring folded, query;
+    // Simple per-scalar folding keeps engine character indices and selection boxes aligned.
+    if (!req.exactCase) {
+        auto lower = [](wchar_t ch) { return wchar_t(QChar::toCaseFolded(char32_t(ch))); };
+        folded.assign(span);
+        query.assign(needle);
+        std::transform(folded.begin(), folded.end(), folded.begin(), lower);
+        std::transform(query.begin(), query.end(), query.begin(), lower);
+        span = folded;
+        needle = query;
+    }
+    auto found = req.backwards ? span.rfind(needle) : span.find(needle);
+    if (found == std::wstring_view::npos)
+        return {};
+    int at = int(found);
+#endif
     int first = lo + at, end = first + int(req.query.size());
     auto result = std::make_unique<Match>();
     result->page = req.page;

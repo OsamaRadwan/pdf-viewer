@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=PDF Viewer
+GenericName=PDF Reader and Editor
+Comment=Read, search and edit local PDF documents
+Exec=pdf-viewer -- %f
+TryExec=pdf-viewer
+Icon=pdf-viewer
+Terminal=false
+Categories=Office;Viewer;
+MimeType=application/pdf;
+Keywords=PDF;document;read;annotate;edit;
+StartupNotify=true

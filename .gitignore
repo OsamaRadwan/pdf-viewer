@@ -1,5 +1,7 @@
 .build/
 dist/
+linux-dist/
+linux/build/
 *.zip
 SHA256SUMS.txt
 *.docx

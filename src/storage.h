@@ -1,7 +1,11 @@
 #pragma once
 #include "core.h"
+#ifdef _WIN32
 #include <windows.h>
 #include <mutex>
+#else
+#include <sys/stat.h>
+#endif
 
 namespace pdf {
 struct Problem {
@@ -10,10 +14,11 @@ struct Problem {
 };
 [[noreturn]] void fail(std::wstring message);
 [[noreturn]] void canceled();
-[[noreturn]] void systemError(std::wstring operation, DWORD error = GetLastError());
 void check(const Cancel& cancel);
 std::wstring fullPath(const std::wstring& path);
 
+#ifdef _WIN32
+[[noreturn]] void systemError(std::wstring operation, DWORD error = GetLastError());
 class Handle {
     HANDLE h;
 
@@ -43,14 +48,33 @@ class Source {
     bool read(uint64_t offset, void* buffer, DWORD size) const noexcept;
     bool sameFile(HANDLE handle) const;
 };
-using Progress = std::function<void(int, int)>;
 using WriteBlock = std::function<void(const void*, DWORD)>;
+#else
+class Source {
+    int fd = -1;
+    struct stat opened{};
+
+  public:
+    const std::wstring path;
+    explicit Source(const std::wstring& name);
+    ~Source();
+    Source(const Source&) = delete;
+    Source& operator=(const Source&) = delete;
+    uint64_t size() const { return uint64_t(opened.st_size); }
+    bool read(uint64_t offset, void* buffer, size_t size) const noexcept;
+    bool sameFile(const struct stat& info) const;
+    bool unchanged() const;
+};
+using WriteBlock = std::function<void(const void*, size_t)>;
+#endif
+using Progress = std::function<void(int, int)>;
 void writePdf(const Source& src, const std::wstring& dest, bool replace, const Cancel& stop,
               const std::function<void(const WriteBlock&)>& produce,
               const std::function<void(const std::wstring&)>& validate = {});
 void copyPdf(const Source& src, const std::wstring& dest, bool replace, const Cancel& stop = {},
              const Progress& progress = {});
 
+#ifdef _WIN32
 struct Recent {
     std::wstring path;
     int page{};
@@ -75,4 +99,5 @@ class Preferences {
     Settings load() const noexcept;
     Settings change(const std::function<void(Settings&)>& update) const;
 };
+#endif
 } // namespace pdf

@@ -4,6 +4,7 @@
 #include <cwctype>
 #include <cstdio>
 
+#ifdef _WIN32
 // Windows 11 provides ICU. The pinned MinGW SDK ships its import library
 // without the corresponding headers. These are the stable UTF-16 C entry points.
 extern "C" {
@@ -14,6 +15,10 @@ void ubidi_setPara(UBiDi*, const wchar_t*, int32_t, uint8_t, uint8_t*, int32_t*)
 int32_t ubidi_writeReordered(UBiDi*, wchar_t*, int32_t, uint16_t, int32_t*);
 int32_t u_shapeArabic(const wchar_t*, int32_t, wchar_t*, int32_t, uint32_t, int32_t*);
 }
+#else
+#include "../linux/font.h"
+#include <QString>
+#endif
 
 namespace pdf {
 std::vector<int> rtlOrder(FPDF_TEXTPAGE text, int first, int count) {
@@ -134,9 +139,16 @@ std::wstring objectText(FPDF_PAGE page, FPDF_PAGEOBJECT obj) {
     auto bytes = FPDFTextObj_GetText(obj, text.get(), nullptr, 0);
     if (bytes < 2 || bytes % 2 || bytes > 2 * (maxEditText + 1))
         return {};
+#ifdef _WIN32
     std::wstring value(bytes / 2, 0);
     if (FPDFTextObj_GetText(obj, text.get(), reinterpret_cast<FPDF_WCHAR*>(value.data()), bytes) != bytes)
         return {};
+#else
+    std::vector<FPDF_WCHAR> raw(bytes / 2);
+    if (FPDFTextObj_GetText(obj, text.get(), raw.data(), bytes) != bytes)
+        return {};
+    auto value = QString::fromUtf16(reinterpret_cast<const char16_t*>(raw.data()), raw.size()).toStdWString();
+#endif
     if (!value.empty() && value.back() == 0)
         value.pop_back();
     if (!value.empty() && value[0] >= 0x590 && value[0] <= 0x8ff) {
@@ -185,6 +197,7 @@ bool needsBidi(const std::wstring& text) {
 std::wstring visualOrder(const std::wstring& line) {
     if (!needsBidi(line))
         return line;
+#ifdef _WIN32
     int32_t error = 0;
     constexpr uint32_t shapeLetters = 8;
     constexpr uint8_t defaultLtr = 0xfe;
@@ -202,6 +215,9 @@ std::wstring visualOrder(const std::wstring& line) {
         fail(L"Could not arrange this line of text.");
     visual.resize(k);
     return visual;
+#else
+    return visualLine(line);
+#endif
 }
 } // namespace
 
@@ -245,6 +261,7 @@ TextSpec PageEditor::describe(FPDF_PAGE page, const Element& element) {
     return spec;
 }
 namespace {
+#ifdef _WIN32
 struct DeviceFont {
     HDC dc{};
     HFONT font{};
@@ -270,6 +287,7 @@ struct DeviceFont {
             DeleteObject(font);
     }
 };
+#endif
 std::string hexCode(unsigned c) {
     char value[5]{};
     snprintf(value, sizeof value, "%04X", c & 0xffff);
@@ -279,8 +297,14 @@ std::wstring unicodeLetters(wchar_t c) {
     // Keep the glyph for the contextual Arabic form, but map it back to
     // the underlying searchable letter(s) in the PDF's ToUnicode table.
     if ((c >= 0xfb50 && c <= 0xfdff) || (c >= 0xfe70 && c <= 0xfefc)) {
+#ifdef _WIN32
         wchar_t letters[20]{};
         int n = NormalizeString(NormalizationKC, &c, 1, letters, 20);
+#else
+        auto normalized = QString::fromWCharArray(&c, 1).normalized(QString::NormalizationForm_KC).toStdWString();
+        auto letters = normalized.data();
+        int n = int(normalized.size());
+#endif
         if (n > 0) {
             // The lam-alef ligature stores both letters in visual order.
             if (c >= 0xfef5 && c <= 0xfefc && n == 2)
@@ -291,13 +315,14 @@ std::wstring unicodeLetters(wchar_t c) {
     return {c};
 }
 } // namespace
-FPDF_FONT PageEditor::windowsFont(Typeface face) {
+FPDF_FONT PageEditor::systemFont(Typeface face) {
     int slot = int(face) - 1;
     if (slot < 0 || slot >= int(fonts.size()))
         fail(L"Choose a font.");
     if (fonts[slot])
         return fonts[slot];
     DeviceFont font(face);
+#ifdef _WIN32
     OUTLINETEXTMETRICW metrics{};
     if (!font.old || !GetOutlineTextMetricsW(font.dc, sizeof metrics, &metrics) ||
         (metrics.otmfsType & (0x2 | 0x4 | 0x100 | 0x200)))
@@ -308,6 +333,10 @@ FPDF_FONT PageEditor::windowsFont(Typeface face) {
     std::vector<uint8_t> data(length);
     if (GetFontData(font.dc, 0, 0, data.data(), length) != length)
         fail(L"Could not read this Windows font.");
+#else
+    const auto& data = font.bytes;
+    auto length = uint32_t(data.size());
+#endif
     // Generate a compact code per character, including a distinct ordinary
     // space even in fonts where U+0020 and U+00A0 share a glyph.
     auto& codes = charcodes[slot];
@@ -329,18 +358,29 @@ FPDF_FONT PageEditor::windowsFont(Typeface face) {
         count = 0;
     };
     for (auto& [c, code] : codes) {
+#ifdef _WIN32
         WORD glyph{};
         if (GetGlyphIndicesW(font.dc, &c, 1, &glyph, GGI_MARK_NONEXISTING_GLYPHS) != 1 || !glyph ||
             glyph == 0xffff)
             continue;
+#else
+        auto glyph = font.glyph(c);
+        if (!glyph)
+            continue;
+#endif
         // Subsetting in this PDFium build keeps only the first Unicode
         // scalar of a multi-letter glyph. Preserve its advance and appearance
         // with one visible glyph and zero-width continuations for extraction.
         for (wchar_t letter : unicodeLetters(c)) {
             if (!code.empty()) {
+#ifdef _WIN32
                 int width{};
                 if (GetGlyphIndicesW(font.dc, L"\u200B", 1, &glyph, GGI_MARK_NONEXISTING_GLYPHS) != 1 ||
                     !glyph || glyph == 0xffff || !GetCharWidthI(font.dc, 0, 1, &glyph, &width) || width)
+#else
+                glyph = font.glyph(L'\u200B', true);
+                if (!glyph)
+#endif
                     fail(L"This font cannot encode joined letters. Choose another font.");
             }
             if (glyphs.size() / 2 > 65535)
@@ -365,11 +405,15 @@ namespace {
 std::wstring canonical(std::wstring_view s) {
     if (s.empty())
         return {};
+#ifdef _WIN32
     std::wstring value(4 * s.size() + 16, 0);
     int len = NormalizeString(NormalizationKC, s.data(), int(s.size()), value.data(), int(value.size()));
     if (len <= 0)
         fail(L"Could not verify the text of this object.");
     value.resize(len);
+#else
+    auto value = QString::fromWCharArray(s.data(), s.size()).normalized(QString::NormalizationForm_KC).toStdWString();
+#endif
     // PDF text extraction can infer spaces at object boundaries.
     while (!value.empty() && value.back() == L' ')
         value.pop_back();
@@ -381,7 +425,7 @@ bool textMatches(FPDF_PAGE page, FPDF_PAGEOBJECT obj, const std::wstring& expect
     auto actual = canonical(objectText(page, obj));
     return !actual.empty() && (actual == canonical(expected) || actual == canonical(visual));
 }
-void paintText(FPDF_PAGEOBJECT obj, COLORREF color, unsigned alpha) {
+void paintText(FPDF_PAGEOBJECT obj, EditColor color, unsigned alpha) {
     if (!FPDFPageObj_SetFillColor(obj, GetRValue(color), GetGValue(color), GetBValue(color), alpha))
         fail(L"Could not apply the text color.");
 }
@@ -390,13 +434,20 @@ void PageEditor::setText(FPDF_PAGE page, const Edit& edit) {
     const auto& spec = edit.label;
     if (spec.text.empty() || spec.text.size() > maxEditText ||
         std::all_of(spec.text.begin(), spec.text.end(), [](wchar_t c) { return iswspace(c); }) ||
-        std::any_of(spec.text.begin(), spec.text.end(),
-                    [](wchar_t c) { return c < 32 || (c >= 0xd800 && c <= 0xdfff); }))
+        std::any_of(spec.text.begin(), spec.text.end(), [](wchar_t c) {
+            auto code = static_cast<unsigned>(c);
+            return code < 32 || code > 0xffff || (code >= 0xd800 && code <= 0xdfff);
+        }))
         fail(L"Enter a single line of text without emoji or control characters.");
     if (!(spec.points >= 1 && spec.points <= 1000))
         fail(L"Choose a text size between 1 and 1000 points.");
     auto visual = visualOrder(spec.text);
+#ifdef _WIN32
     auto content = reinterpret_cast<FPDF_WIDESTRING>(visual.c_str());
+#else
+    auto utf16 = QString::fromStdWString(visual);
+    auto content = reinterpret_cast<FPDF_WIDESTRING>(utf16.utf16());
+#endif
     FS_MATRIX m{};
     float fontSize = spec.points;
     unsigned alpha = 255;
@@ -436,7 +487,7 @@ void PageEditor::setText(FPDF_PAGE page, const Edit& edit) {
     constexpr const char* standard[] = {"Helvetica", "Helvetica-Bold", "Times-Roman", "Courier"};
     bool ascii = std::all_of(visual.begin(), visual.end(), [](wchar_t c) { return c >= 32 && c < 127; });
     Object text(ascii ? FPDFPageObj_NewTextObj(doc, standard[int(face) - 1], fontSize)
-                      : FPDFPageObj_CreateTextObj(doc, windowsFont(face), fontSize));
+                      : FPDFPageObj_CreateTextObj(doc, systemFont(face), fontSize));
     std::vector<uint32_t> ids;
     if (!ascii) {
         for (wchar_t c : visual) {
